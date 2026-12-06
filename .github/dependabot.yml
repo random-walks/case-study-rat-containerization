@@ -7,15 +7,20 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
-    # factor-factory, nyc311, nyc-geo-toolkit, subway-access and jellycell
-    # produce the published numbers; bump them deliberately, not via Dependabot
-    # version updates (security updates still apply).
+    # Published numbers must only change through a deliberate re-run, so
+    # routine version updates skip the analysis and numeric stack
+    # (security updates still apply).
     ignore:
       - dependency-name: "factor-factory"
       - dependency-name: "nyc311"
       - dependency-name: "nyc-geo-toolkit"
       - dependency-name: "subway-access"
       - dependency-name: "jellycell"
+      - dependency-name: "pandas"
+      - dependency-name: "numpy"
+      - dependency-name: "scipy"
+      - dependency-name: "statsmodels"
+      - dependency-name: "pyarrow"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
