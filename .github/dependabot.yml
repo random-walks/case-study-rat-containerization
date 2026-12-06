@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    # factor-factory, nyc311, nyc-geo-toolkit, subway-access and jellycell
+    # produce the published numbers; bump them deliberately, not via Dependabot
+    # version updates (security updates still apply).
+    ignore:
+      - dependency-name: "factor-factory"
+      - dependency-name: "nyc311"
+      - dependency-name: "nyc-geo-toolkit"
+      - dependency-name: "subway-access"
+      - dependency-name: "jellycell"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        update-types: ["minor", "patch"]
