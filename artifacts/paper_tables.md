@@ -13,8 +13,8 @@
 | Estimator | ATT | SE | p | Baseline |
 | --- | --- | --- | --- | --- |
 | TWFE | -13.01 | 1.45 | <.001 | whole pre-period |
-| CS | -0.41 | 1.96 | 0.833 | period before treatment |
-| SA | -0.41 | 1.96 | 0.833 | period before treatment |
+| CS | -0.41 | 1.96 | 0.833 | November 2024 only |
+| SA | -0.41 | 1.96 | 0.833 | November 2024 only |
 | BJS | -13.01 | 1.46 | <.001 | whole pre-period |
 
 **Table 3a. Robustness: ATT by estimator (* p < .05).**

@@ -25,7 +25,7 @@ Rodent complaints in the 59 treated community districts averaged 40.4 per distri
 | SA | -0.41 | 1.96 | 0.833 |
 | BJS | -13.01 | 1.46 | &lt; .001 |
 
-Standard errors are clustered by community district for all four estimators (factor-factory 1.1.0); with 10 control clusters they may still be optimistic. TWFE and BJS compare post-period levels with the whole pre-period; CS and SA compare with the period just before treatment. With one cohort and near-zero controls, that choice of baseline is what drives the gap between -13.01 and -0.41.
+Standard errors are clustered by community district for all four estimators (factor-factory 1.1.0); with 10 control clusters they may still be optimistic. TWFE and BJS compare post-period levels with the whole pre-period; CS and SA compare each post-period month with November 2024 alone (the last month coded untreated; December 2024 is the first treated month). With one cohort and near-zero controls, that choice of baseline is what drives the gap between -13.01 and -0.41.
 
 ## Robustness
 

@@ -1,6 +1,6 @@
 # 11 — Sensitivity bounds in the style of Rambachan and Roth (2023)
 
-> **Tearsheet** for [`notebooks/11_honestdid_sensitivity.py`](../../notebooks/11_honestdid_sensitivity.py) · [HTML report](../../site/11_honestdid_sensitivity.html) · last run `2026-12-06T05:33:37+00:00`
+> **Tearsheet** for [`notebooks/11_honestdid_sensitivity.py`](../../notebooks/11_honestdid_sensitivity.py) · [HTML report](../../site/11_honestdid_sensitivity.html) · last run `2026-12-06T10:19:46+00:00`
 
 The event-study pre-trend test rejects (§04). Rambachan and Roth
 (2023) bound the post-period effect when post-treatment deviations
@@ -20,7 +20,8 @@ is the M̄ at which the band first reaches zero, computed exactly.
 
 A caveat specific to this panel: the 10 controls have almost no
 complaints, so the event-study coefficients are close to the treated
-districts' own month-by-month deviations from October 2024. The
+districts' own month-by-month deviations from November 2024 (event time −1;
+December 2024 is the first month coded as treated). The
 pre-period "trend" is largely the seasonal cycle of rodent complaints,
 and a straight line through it is not a credible counterfactual.
 
