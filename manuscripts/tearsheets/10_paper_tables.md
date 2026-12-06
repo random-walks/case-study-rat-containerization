@@ -1,23 +1,19 @@
-# 10 — Paper tables (consolidated)
+# 10 — Paper tables
 
-> **Tearsheet** for [`notebooks/10_paper_tables.py`](../../notebooks/10_paper_tables.py) · [HTML report](../../site/10_paper_tables.html) · last run `2026-07-15T19:14:26+00:00`
+> **Tearsheet** for [`notebooks/10_paper_tables.py`](../../notebooks/10_paper_tables.py) · [HTML report](../../site/10_paper_tables.html) · last run `2026-12-06T05:32:05+00:00`
 
-Five tables (T1–T5) reconciled from artifacts produced in §01–§08,
-emitted as committed markdown at `artifacts/paper_tables.md` and
-referenced by MANUSCRIPT.md.
+Four tables built from the reconciled payload (§06) and the BH table
+(§08). Each is saved as parquet; the last cell reads those parquet
+files back and writes `artifacts/paper_tables.md`, so the markdown
+cannot drift from the tables.
 
-**Consolidated paper tables emitted as markdown.**
+**Paper tables emitted as markdown from the parquet tables.**
 
 | field | value |
 | --- | --- |
 | `path` | artifacts/paper_tables.md |
-| `n_bytes` | `2076` |
+| `n_bytes` | `1662` |
 
-
-End of the analysis pipeline. See `manuscripts/MANUSCRIPT.md` for the
-hand-authored paper narrative, `manuscripts/FINDINGS.md` (auto-generated
-in §06) for the reconciled headline, and
-`manuscripts/DIAGNOSTICS_CHECKLIST.md` for the assumption ledger.
 
 ---
 

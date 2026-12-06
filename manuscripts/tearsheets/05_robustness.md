@@ -1,138 +1,142 @@
 # 05 — Robustness
 
-> **Tearsheet** for [`notebooks/05_robustness.py`](../../notebooks/05_robustness.py) · [HTML report](../../site/05_robustness.html) · last run `2026-07-15T18:30:59+00:00`
+> **Tearsheet** for [`notebooks/05_robustness.py`](../../notebooks/05_robustness.py) · [HTML report](../../site/05_robustness.html) · last run `2026-12-06T05:31:52+00:00`
 
-Five robustness probes:
-1. **Placebo treatment date**: shift t_0 earlier by 12 months. Null effect
-   is reassuring; a significant "effect" before the real rollout would
-   argue for anticipation or shared trend.
-2. **Log-transformed outcome**: OLS on log(complaints+1). Addresses
-   right-skewed count heteroskedasticity (§04 diagnostic).
-3. **Sample restriction — drop COVID period**: rerun on 2022-01 onward
-   only, to check that 2020 lockdown anomalies are not driving the
-   headline.
-4. **Alternative control group — Manhattan-only slice**: run DiD on
-   Manhattan units only, with the true per-cohort onsets (thin control
-   pool after 2024-11 — see MANUSCRIPT §4.5).
-5. **Phase-in guard**: truncate the panel before 2025-06-01 so DSNY's
-   2025–26 medium/large-building phase-ins (which partially treat the
-   control pool) cannot drive the headline.
+Six probes around the single-cohort design (all 59 standard community
+districts treated on 2024-11-12; ten park/airport districts as
+never-treated controls):
 
-**Placebo DiD: pretend treatment is 2022-07-01 (12 months early). Null expected.**
+1. **Placebo treatment date**: pretend the rule took effect 12 months
+   early (2023-11-12), using only pre-rule data. All four estimators
+   are reported.
+2. **Log outcome**: TWFE on log(1 + complaints). With a control group
+   near zero, a level DiD and a proportional DiD can disagree sharply.
+3. **Poisson (PPML)**: count model with unit and month fixed effects,
+   the natural scale for a count outcome.
+4. **Drop the COVID period**: 2022-01 onward only.
+5. **Phase-in guard**: truncate before 2025-06-01.
+6. **Treated-only seasonal before/after**: no control group at all;
+   compares post-rule months with the same calendar months one and two
+   years earlier, to show how much year-over-year change is normal.
+
+All four estimators cluster SEs by district (factor-factory >= 1.1.0).
+
+**Placebo DiD: pretend the rule took effect 2023-11-12, pre-rule data only. Null expected.**
 
 | field | value |
 | --- | --- |
-| `twfe.att` | `9.966` |
-| `twfe.se` | `1.82` |
-| `twfe.p_value` | `4.677e-08` |
-| `twfe.ci_95` | `[6.398591517838993, 13.534101514176]` |
-| `twfe.n` | `3108` |
-| `cs.att` | `-17.27` |
-| `cs.se` | `2.649` |
-| `cs.p_value` | `6.993e-11` |
-| `cs.ci_95` | `[-22.46252448418481, -12.080036721088263]` |
-| `cs.n` | `3108` |
-| `sa.att` | `-17.27` |
-| `sa.se` | `3.251` |
-| `sa.p_value` | `1.077e-07` |
-| `sa.ci_95` | `[-23.642527431975306, -10.90003377329776]` |
-| `sa.n` | `3108` |
-| `bjs.att` | `9.966` |
-| `bjs.se` | `0.824` |
+| `twfe.att` | `6.011` |
+| `twfe.se` | `2.568` |
+| `twfe.p_value` | `0.01931` |
+| `twfe.ci_95` | `[0.975901329283567, 11.04638500320834]` |
+| `twfe.n` | `4002` |
+| `cs.att` | `13.13` |
+| `cs.se` | `2.26` |
+| `cs.p_value` | `6.321e-09` |
+| `cs.ci_95` | `[8.696162222593134, 17.55468523503399]` |
+| `cs.n` | `4002` |
+| `sa.att` | `13.13` |
+| `sa.se` | `2.26` |
+| `sa.p_value` | `6.321e-09` |
+| `sa.ci_95` | `[8.69616222259313, 17.55468523503399]` |
+| `sa.n` | `4002` |
+| `bjs.att` | `6.011` |
+| `bjs.se` | `2.571` |
+| `bjs.p_value` | `0.01937` |
+| `bjs.ci_95` | `[0.9726857853393929, 11.049600547152934]` |
+| `bjs.n` | `4002` |
+
+
+**Proportional-scale checks: log(1+Y) TWFE and Poisson (PPML) with unit and month FE, clustered by CD.**
+
+| field | value |
+| --- | --- |
+| `log1p_twfe.coef_treatment_log` | `-0.2894` |
+| `log1p_twfe.se` | `0.03403` |
+| `log1p_twfe.p_value` | `1.825e-17` |
+| `log1p_twfe.ci_95` | `[-0.35612968455426, -0.22272484221121036]` |
+| `log1p_twfe.pct_change_point_est` | `-25.13` |
+| `log1p_twfe.interpretation` | exp(coef) - 1 is the approximate proportional change in (1 + complaints). |
+| `ppml.coef_treatment` | `0.3813` |
+| `ppml.se` | `0.5054` |
+| `ppml.p_value` | `0.4505` |
+| `ppml.ci_95` | `[-0.6092374944096494, 1.3718955251248124]` |
+| `ppml.pct_change_point_est` | `46.42` |
+| `ppml.n_units` | `69` |
+| `ppml.n_control_units` | `10` |
+
+
+**Sample restricted to 2022-01 onward (excludes the COVID lockdown period).**
+
+| field | value |
+| --- | --- |
+| `twfe.att` | `-17.83` |
+| `twfe.se` | `1.928` |
+| `twfe.p_value` | `0` |
+| `twfe.ci_95` | `[-21.60766467528104, -14.047886632366474]` |
+| `twfe.n` | `3672` |
+| `cs.att` | `-0.4092` |
+| `cs.se` | `1.962` |
+| `cs.p_value` | `0.8348` |
+| `cs.ci_95` | `[-4.254509371079726, 3.4361923921918294]` |
+| `cs.n` | `3672` |
+| `sa.att` | `-0.4092` |
+| `sa.se` | `1.962` |
+| `sa.p_value` | `0.8348` |
+| `sa.ci_95` | `[-4.254509371079726, 3.4361923921918285]` |
+| `sa.n` | `3672` |
+| `bjs.att` | `-17.83` |
+| `bjs.se` | `1.928` |
 | `bjs.p_value` | `0` |
-| `bjs.ci_95` | `[8.351292551467582, 11.581400480547403]` |
-| `bjs.n` | `3108` |
+| `bjs.ci_95` | `[-21.607088839011087, -14.048462468637052]` |
+| `bjs.n` | `3672` |
 
 
-**Log-outcome TWFE DiD: addresses right-skewed count variance.**
-
-| field | value |
-| --- | --- |
-| `coef_treatment_log` | `0.1873` |
-| `se` | `0.1203` |
-| `p_value` | `0.1193` |
-| `ci_95` | `[-0.04839810417613544, 0.42303436149532114]` |
-| `r_squared` | `0.9401` |
-| `pct_change_point_est` | `20.6` |
-| `interpretation` | exp(coef) - 1 is the fractional change in expected complaints per CD per month. |
-
-
-**Sample restricted to 2022-01 → 2024-12 (excludes COVID lockdown shock).**
+**Phase-in guard: panel truncated before 2025-06-01.**
 
 | field | value |
 | --- | --- |
-| `twfe.att` | `-14.31` |
-| `twfe.se` | `2.226` |
-| `twfe.p_value` | `1.431e-10` |
-| `twfe.ci_95` | `[-18.67477109252235, -9.947791235982503]` |
-| `twfe.n` | `3942` |
-| `cs.att` | `-4.786` |
-| `cs.se` | `2.221` |
-| `cs.p_value` | `0.03117` |
-| `cs.ci_95` | `[-9.138386321017986, -0.43289858030518413]` |
-| `cs.n` | `3942` |
-| `sa.att` | `-12.12` |
-| `sa.se` | `2.609` |
-| `sa.p_value` | `3.433e-06` |
-| `sa.ci_95` | `[-17.230620604189816, -7.001436311482918]` |
-| `sa.n` | `3942` |
-| `bjs.att` | `-17.43` |
-| `bjs.se` | `0.7074` |
-| `bjs.p_value` | `0` |
-| `bjs.ci_95` | `[-18.820429457624297, -16.047567050241472]` |
-| `bjs.n` | `3942` |
+| `twfe.att` | `-10.28` |
+| `twfe.se` | `1.911` |
+| `twfe.p_value` | `7.946e-08` |
+| `twfe.ci_95` | `[-14.022868884474535, -6.529893731631995]` |
+| `twfe.n` | `4485` |
+| `cs.att` | `2.322` |
+| `cs.se` | `1.269` |
+| `cs.p_value` | `0.06723` |
+| `cs.ci_95` | `[-0.16466589957212596, 4.808168724430882]` |
+| `cs.n` | `4485` |
+| `sa.att` | `2.322` |
+| `sa.se` | `1.269` |
+| `sa.p_value` | `0.06723` |
+| `sa.ci_95` | `[-0.16466589957212507, 4.808168724430882]` |
+| `sa.n` | `4485` |
+| `bjs.att` | `-10.28` |
+| `bjs.se` | `1.915` |
+| `bjs.p_value` | `7.996e-08` |
+| `bjs.ci_95` | `[-14.029042750822917, -6.5237198652822554]` |
+| `bjs.n` | `4485` |
 
 
-**Manhattan-only probe (kept for continuity; thin control pool under staggering — see MANUSCRIPT §4.5).**
-
-| field | value |
-| --- | --- |
-| `twfe.att` | `-20.69` |
-| `twfe.se` | `13.02` |
-| `twfe.p_value` | `0.1124` |
-| `twfe.ci_95` | `[-46.24762744759595, 4.864795939080139]` |
-| `twfe.n` | `1170` |
-| `cs.att` | `-25.98` |
-| `cs.se` | `8.595` |
-| `cs.p_value` | `0.002509` |
-| `cs.ci_95` | `[-42.81999393163233, -9.130137301963472]` |
-| `cs.n` | `1170` |
-| `sa.att` | `-19.41` |
-| `sa.se` | `2.289` |
-| `sa.p_value` | `0` |
-| `sa.ci_95` | `[-23.894571747290705, -14.923329487277186]` |
-| `sa.n` | `1170` |
-| `bjs.att` | `-20.2` |
-| `bjs.se` | `1.38` |
-| `bjs.p_value` | `0` |
-| `bjs.ci_95` | `[-22.90638071097396, -17.496890913970812]` |
-| `bjs.n` | `1170` |
-
-
-**Phase-in guard: panel truncated before 2025-06-01 (pre-dates the medium/large-building phase-ins).**
+**Treated-only descriptive: post-rule months vs the same calendar months 2 and 4 years earlier.**
 
 | field | value |
 | --- | --- |
-| `twfe.att` | `-7.979` |
-| `twfe.se` | `2.009` |
-| `twfe.p_value` | `7.258e-05` |
-| `twfe.ci_95` | `[-11.91727804400216, -4.039755673286386]` |
-| `twfe.n` | `4810` |
-| `cs.att` | `-2.841` |
-| `cs.se` | `1.831` |
-| `cs.p_value` | `0.1208` |
-| `cs.ci_95` | `[-6.430207371713675, 0.748156089662392]` |
-| `cs.n` | `4810` |
-| `sa.att` | `-11.46` |
-| `sa.se` | `2.312` |
-| `sa.p_value` | `7.18e-07` |
-| `sa.ci_95` | `[-15.989150246880723, -6.927021046003909]` |
-| `sa.n` | `4810` |
-| `bjs.att` | `-8.838` |
-| `bjs.se` | `0.8411` |
-| `bjs.p_value` | `0` |
-| `bjs.ci_95` | `[-10.48601549198309, -7.18898677650052]` |
-| `bjs.n` | `4810` |
+| `post_window` | 2024-11 to 2026-06 |
+| `mean_per_cd_month_post` | `40.36` |
+| `mean_same_months_two_years_earlier` | `56.41` |
+| `mean_same_months_four_years_earlier` | `52.8` |
+| `change_post_vs_two_years_earlier_pct` | `-28.5` |
+| `change_two_vs_four_years_earlier_pct` | `6.8` |
+| `n_months` | `20` |
+| `annual_means.2020` | `38.51` |
+| `annual_means.2021` | `54.27` |
+| `annual_means.2022` | `57.67` |
+| `annual_means.2023` | `58.74` |
+| `annual_means.2024` | `56.07` |
+| `annual_means.2025` | `44.21` |
+| `annual_means.2026` | `34.03` |
+| `note` | Treated districts only; no counterfactual. Post window 2024-11..2026-06 compa… |
 
 
 **Next:** `06_synthesis.py` — reconcile the above, emit the findings

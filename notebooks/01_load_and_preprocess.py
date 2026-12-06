@@ -11,22 +11,21 @@
 # community-district × month panel, and emits a
 # `factor_factory.tidy.Panel` ready for staggered DiD estimation.
 #
-# **Treatment (two cohorts)**:
+# **Treatment**: DSNY's residential containerization rule (buildings
+# with 1-9 units must use lidded bins) took effect citywide on
+# 2024-11-12, so all 59 standard community districts are treated on the
+# same date. Sources are listed in `data/rat_mitigation_events_2023.json`.
+# An earlier version of this study treated MN 01-09 as a 2023-07-01
+# "lower-Manhattan pilot"; no such DSNY rule exists, and the 2023-24
+# commercial rules were citywide too. The design is therefore a single
+# cohort, not a staggered rollout.
 #
-# 1. **Pilot** — MN 01-09 (nine lower-Manhattan community districts),
-#    effective 2023-07-01. DSNY mandatory containerization for both
-#    commercial and residential buildings on these corridors.
-# 2. **Citywide rollout** — 50 additional standard community districts
-#    across the remaining four boroughs + upper Manhattan, effective
-#    2024-11-12. Citywide rule for residential 1–9-unit buildings.
-#
-# The 15 never-treated districts are airports/parks/cemeteries
-# (district number ≥ 20) and five "Unspecified" geocoding-failure
-# districts; they serve as the never-treated control group for
-# Callaway-Sant'Anna. Staggered-robust estimators exploit the two-
-# cohort variation so we are no longer vulnerable to the single-cohort
-# pathology that made TWFE and BJS mechanically coincide in the
-# 2023-only specification.
+# **Controls**: the 10 high-number joint-interest districts (parks,
+# airports; district number >= 20) are the only never-treated units.
+# The five "Unspecified <BOROUGH>" codes are dropped: they collect
+# complaints from treated neighbourhoods that failed to geocode, so they
+# are not untreated. The control group is small, near-zero in level and
+# unlike the treated districts, which is the main weakness of the design.
 #
 # First-run fetch is ~15 minutes; subsequent runs hit the local CSV
 # cache under `data/cache/`. See `data/README.md` for provenance.
@@ -48,7 +47,7 @@ END = "2026-06-30"  # last complete month at the 2026-07 rebuild
 
 # Fetch on first run; deterministic filenames so subsequent runs skip.
 # We pull in two slices so older 2020-2024 cache files can be reused:
-# slice 1 = pre-rollout baseline + 2023 pilot (2020-01 → 2024-12)
+# slice 1 = pre-rollout baseline (2020-01 → 2024-12)
 # slice 2 = 2024 citywide rollout post-period (2025-01 → END)
 print(f"bulk_fetch(Rodent, {START} → 2024-12-31) to {CACHE_DIR}...")
 paths_2020 = bulk_fetch(
@@ -109,33 +108,23 @@ for p in sorted(Path("data/cache").glob("*_rodent_*.csv")):
     if date_re.search(p.name):
         records.extend(load_service_requests(p))
 
-# Hand-curated treatment event file with two cohorts.
+# Drop "Unspecified <BOROUGH>" codes: geocoding failures from treated
+# neighbourhoods, not untreated units.
+n_before = len(records)
+records = [r for r in records if not str(r.community_district or "").startswith("Unspecified")]
+n_dropped_unspecified = n_before - len(records)
+
+# Hand-curated treatment event file: one citywide cohort.
 events_path = Path("data/rat_mitigation_events_2023.json")
 event_spec = json.loads(events_path.read_text())
-
-# Split the events by cohort and build one TreatmentEvent per cohort.
-# Staggered-robust estimators (CS, SA, BJS) derive per-unit cohort from
-# panel.treatment_events; the earliest anchor across events wins per unit.
-cohort_units: dict[str, list[str]] = {"pilot_2023": [], "citywide_2024": []}
-for ev in event_spec["events"]:
-    cohort_units[ev["cohort"]].append(ev["unit"])
-
-pilot_units = tuple(sorted(cohort_units["pilot_2023"]))
-rollout_units = tuple(sorted(cohort_units["citywide_2024"]))
-PILOT_DATE = date(2023, 7, 1)
+treated_units = tuple(sorted(ev["unit"] for ev in event_spec["events"]))
 ROLLOUT_DATE = date(2024, 11, 12)
+assert {ev["event_date"] for ev in event_spec["events"]} == {ROLLOUT_DATE.isoformat()}
 
-pilot_event = TreatmentEvent(
-    name="nyc_containerization_pilot_2023",
-    description="Lower-Manhattan pilot: MN 01-09, effective 2023-07-01.",
-    treated_units=pilot_units,
-    treatment_date=PILOT_DATE,
-    geography="community_district",
-)
 rollout_event = TreatmentEvent(
     name="nyc_containerization_citywide_2024",
-    description="Citywide residential 1–9-unit rollout, effective 2024-11-12.",
-    treated_units=rollout_units,
+    description="Citywide residential 1-9-unit containerization rule, effective 2024-11-12.",
+    treated_units=treated_units,
     treatment_date=ROLLOUT_DATE,
     geography="community_district",
 )
@@ -144,7 +133,7 @@ panel_ds = build_complaint_panel(
     records,
     geography="community_district",
     freq="ME",
-    treatment_events=(pilot_event, rollout_event),
+    treatment_events=(rollout_event,),
 )
 
 # Persist as parquet so downstream notebooks can skip the build.
@@ -152,9 +141,7 @@ df = panel_ds.to_dataframe()
 Path("artifacts").mkdir(exist_ok=True)
 df.to_parquet("artifacts/panel_long.parquet")
 
-never_treated_units = sorted(
-    set(panel_ds.unit_ids) - set(pilot_units) - set(rollout_units)
-)
+never_treated_units = sorted(set(panel_ds.unit_ids) - set(treated_units))
 
 summary = {
     "geography": "community_district",
@@ -163,15 +150,11 @@ summary = {
     "n_periods": len(panel_ds.periods),
     "n_observations": len(df),
     "total_complaints": int(df["complaint_count"].sum()),
-    "cohort_1_pilot": {
-        "treatment_date": PILOT_DATE.isoformat(),
-        "n_units": len(pilot_units),
-        "units": list(pilot_units),
-    },
-    "cohort_2_citywide": {
+    "n_records_dropped_unspecified": int(n_dropped_unspecified),
+    "treated": {
         "treatment_date": ROLLOUT_DATE.isoformat(),
-        "n_units": len(rollout_units),
-        "units": list(rollout_units),
+        "n_units": len(treated_units),
+        "units": list(treated_units),
     },
     "never_treated": {
         "n_units": len(never_treated_units),
@@ -192,10 +175,9 @@ jc.save(
     summary,
     "artifacts/panel_summary.json",
     caption=(
-        f"Balanced staggered panel: {summary['n_units']} districts × "
-        f"{summary['n_periods']} months, 2 treatment cohorts "
-        f"({len(pilot_units)} pilot + {len(rollout_units)} citywide-rollout + "
-        f"{len(never_treated_units)} never-treated controls)."
+        f"Balanced panel: {summary['n_units']} districts × "
+        f"{summary['n_periods']} months; {len(treated_units)} treated on "
+        f"{ROLLOUT_DATE.isoformat()}, {len(never_treated_units)} never-treated controls."
     ),
 )
 print(summary)
@@ -217,24 +199,14 @@ for p in sorted(Path("data/cache").glob("*_rodent_*.csv")):
     if date_re.search(p.name):
         records.extend(load_service_requests(p))
 
-event_spec = json.loads(Path("data/rat_mitigation_events_2023.json").read_text())
-cohort_units: dict[str, list[str]] = {"pilot_2023": [], "citywide_2024": []}
-for ev in event_spec["events"]:
-    cohort_units[ev["cohort"]].append(ev["unit"])
-pilot_units = tuple(sorted(cohort_units["pilot_2023"]))
-rollout_units = tuple(sorted(cohort_units["citywide_2024"]))
+records = [r for r in records if not str(r.community_district or "").startswith("Unspecified")]
 
-pilot_event = TreatmentEvent(
-    name="nyc_containerization_pilot_2023",
-    description="Lower-Manhattan pilot: MN 01-09, effective 2023-07-01.",
-    treated_units=pilot_units,
-    treatment_date=date(2023, 7, 1),
-    geography="community_district",
-)
+event_spec = json.loads(Path("data/rat_mitigation_events_2023.json").read_text())
+treated_units = tuple(sorted(ev["unit"] for ev in event_spec["events"]))
 rollout_event = TreatmentEvent(
     name="nyc_containerization_citywide_2024",
-    description="Citywide residential 1–9-unit rollout, effective 2024-11-12.",
-    treated_units=rollout_units,
+    description="Citywide residential 1-9-unit containerization rule, effective 2024-11-12.",
+    treated_units=treated_units,
     treatment_date=date(2024, 11, 12),
     geography="community_district",
 )
@@ -242,7 +214,7 @@ panel_ds = build_complaint_panel(
     records,
     geography="community_district",
     freq="ME",
-    treatment_events=(pilot_event, rollout_event),
+    treatment_events=(rollout_event,),
 )
 
 # Convert nyc311 PanelDataset → factor_factory.tidy.Panel for engine use.
@@ -277,9 +249,9 @@ jc.save(
         ],
     },
     "artifacts/ff_panel_summary.json",
-    caption="factor_factory.tidy.Panel with 2 cohorts — input to staggered DiD in notebook 03",
+    caption="factor_factory.tidy.Panel, single citywide cohort — input to the DiD in notebook 03",
 )
 
 # %% [markdown]
 # **Next:** `02_balance_and_pretrends.py` — covariate balance + the
-# parallel-trends visual for both cohorts.
+# parallel-trends visual.

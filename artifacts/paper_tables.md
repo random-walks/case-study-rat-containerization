@@ -1,46 +1,43 @@
-**Table 1. Descriptive statistics, 2020-01 → 2026-06 panel.**
+**Table 1. Descriptive statistics, 2020-01 to 2026-06.**
 
-| Variable | Treated (9) | Control (65) | Total |
+| Variable | Treated (59) | Never treated (10) | Total |
 | --- | --- | --- | --- |
-| Community districts | 9 | 65 | 74 |
+| Community districts | 59 | 10 | 69 |
 | Months in window | 78 | 78 | 78 |
-| CD-month observations | 702 | 5070 | 5,772 |
-| Pre-treatment mean complaints/CD/month | 51.1 | 1.6 | — |
-| Total Rodent complaints in window | — | — | 232,447 |
+| District-months | 4,602 | 780 | 5,382 |
+| Pre-period mean complaints per district-month | 53.6 | 0.14 | — |
+| Rodent complaints in window | — | — | 231,241 |
 
-**Table 2. Four staggered-DiD estimators of the containerization effect (both cohorts).**
+**Table 2. Four DiD estimators, treatment date 2024-11-12 (complaints per district per month; SEs clustered by district).**
 
-| Estimator | ATT | SE | p |
-| --- | --- | --- | --- |
-| TWFE | -10.26 | 1.76 | <.001 |
-| CS | -4.77 | 2.22 | 0.032 |
-| SA | -12.10 | 2.61 | <.001 |
-| BJS | -11.93 | 0.65 | <.001 |
-
-**Table 3. Robustness checks.**
-
-| Check | ATT | p | Reading |
-| --- | --- | --- | --- |
-| Placebo t₀ = 2022-07-01 (BJS) | +9.97 | <.001 | SIGN FLIP vs. headline; p < .05. Picks up the pre-trend slope; see §4.5. |
-| Log(1 + complaints) TWFE | +0.187 (+20.6%) | 0.119 | SIGN FLIP vs. headline; n.s.. Scale artifact; see §4.5. |
-| Post-COVID (2022-01 →) (BJS) | -17.43 | <.001 | same sign as headline; p < .05. |
-| Manhattan-only controls (BJS) | -20.20 | <.001 | same sign as headline; p < .05. Thin control pool after 2024-11; see §4.5. |
-| Phase-in guard (window < 2025-06) | -8.84 | <.001 | same sign as headline; p < .05. Pre-dates the 2025–26 building phase-ins; see §5.3. |
-
-**Table 4. RDD bandwidth sensitivity (cutoff = 35.1).**
-
-| Bandwidth | h | ATT | SE | p |
+| Estimator | ATT | SE | p | Baseline |
 | --- | --- | --- | --- | --- |
-| h/2 | 6.72 | -0.01 | 5.09 | 0.998 |
-| h | 13.45 | +1.02 | 3.50 | 0.770 |
-| 2h | 26.89 | -2.06 | 3.00 | 0.493 |
+| TWFE | -13.01 | 1.45 | <.001 | whole pre-period |
+| CS | -0.41 | 1.96 | 0.833 | period before treatment |
+| SA | -0.41 | 1.96 | 0.833 | period before treatment |
+| BJS | -13.01 | 1.46 | <.001 | whole pre-period |
 
-**Table 5. Identification + statistical diagnostic checklist.**
+**Table 3a. Robustness: ATT by estimator (* p < .05).**
 
-| Diagnostic | Value | p | Reading |
+| Check | TWFE | CS | SA | BJS |
+| --- | --- | --- | --- | --- |
+| Placebo date 2023-11-12 | +6.01* | +13.13* | +13.13* | +6.01* |
+| Post-COVID sample (2022-01 on) | -17.83* | -0.41 | -0.41 | -17.83* |
+| Window ends before 2025-06 | -10.28* | +2.32 | +2.32 | -10.28* |
+
+**Table 3b. Functional form.**
+
+| Specification | Coefficient | Implied change | p |
 | --- | --- | --- | --- |
-| Parallel-trends F | F = 4.26 | <.001 | Reject flat pre-trends. |
-| Breusch-Pagan | see §4.2 | <.001 | Heteroskedastic; cluster-robust SE. |
-| TWFE R² | 0.799 | — | Within-panel variance absorbed. |
-| MDE (α=.05, power=.80) | ~14.3 complaints (|d| ~ 0.81) | — | Exceeds observed |ATT|; see §5.3. |
-| BH survivors | 10/13 | BH 0.05 | Main estimators surviving: TWFE, CS, SA, BJS. |
+| TWFE on log(1 + complaints) | -0.289 | -25.1% | <.001 |
+| Poisson PML, district and month FE | +0.381 | +46.4% | 0.451 |
+
+**Table 4. Diagnostics.**
+
+| Diagnostic | Value | p |
+| --- | --- | --- |
+| Event-study pre-trend joint F | F(23, 68) = 10.35 | <.001 |
+| Placebo estimators with p < .05 | 4 of 4 | — |
+| Breusch-Pagan | heteroskedastic | <.001 |
+| TWFE R² | 0.791 | — |
+| BH survivors (placebos excluded) | 7 of 15 | q < .05 |

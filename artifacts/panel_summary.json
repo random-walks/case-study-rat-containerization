@@ -1,28 +1,14 @@
 {
   "geography": "community_district",
   "frequency": "ME",
-  "n_units": 74,
+  "n_units": 69,
   "n_periods": 78,
-  "n_observations": 5772,
-  "total_complaints": 232447,
-  "cohort_1_pilot": {
-    "treatment_date": "2023-07-01",
-    "n_units": 9,
-    "units": [
-      "MANHATTAN 01",
-      "MANHATTAN 02",
-      "MANHATTAN 03",
-      "MANHATTAN 04",
-      "MANHATTAN 05",
-      "MANHATTAN 06",
-      "MANHATTAN 07",
-      "MANHATTAN 08",
-      "MANHATTAN 09"
-    ]
-  },
-  "cohort_2_citywide": {
+  "n_observations": 5382,
+  "total_complaints": 231241,
+  "n_records_dropped_unspecified": 1206,
+  "treated": {
     "treatment_date": "2024-11-12",
-    "n_units": 50,
+    "n_units": 59,
     "units": [
       "BRONX 01",
       "BRONX 02",
@@ -54,6 +40,15 @@
       "BROOKLYN 16",
       "BROOKLYN 17",
       "BROOKLYN 18",
+      "MANHATTAN 01",
+      "MANHATTAN 02",
+      "MANHATTAN 03",
+      "MANHATTAN 04",
+      "MANHATTAN 05",
+      "MANHATTAN 06",
+      "MANHATTAN 07",
+      "MANHATTAN 08",
+      "MANHATTAN 09",
       "MANHATTAN 10",
       "MANHATTAN 11",
       "MANHATTAN 12",
@@ -77,7 +72,7 @@
     ]
   },
   "never_treated": {
-    "n_units": 15,
+    "n_units": 10,
     "units": [
       "BRONX 26",
       "BRONX 27",
@@ -88,12 +83,7 @@
       "QUEENS 82",
       "QUEENS 83",
       "QUEENS 84",
-      "STATEN ISLAND 95",
-      "Unspecified BRONX",
-      "Unspecified BROOKLYN",
-      "Unspecified MANHATTAN",
-      "Unspecified QUEENS",
-      "Unspecified STATEN ISLAND"
+      "STATEN ISLAND 95"
     ]
   },
   "window_start": "2020-01",

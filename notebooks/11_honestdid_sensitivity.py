@@ -4,39 +4,30 @@
 # ///
 
 # %% [markdown]
-# # 11 — HonestDiD sensitivity bounds (Rambachan-Roth)
+# # 11 — Sensitivity bounds in the style of Rambachan and Roth (2023)
 #
-# The parallel-trends assumption the main-effect DiD leans on is
-# *rejected* by the pre-period joint $F$-test (§4.3 diagnostic).
-# Rambachan & Roth (2023, *Review of Economic Studies*) propose
-# bounds on the true $\tau$ under two families of identifying
-# restrictions that permit *some* deviation from flat pre-trends
-# without abandoning DiD entirely:
+# The event-study pre-trend test rejects (§04). Rambachan and Roth
+# (2023) bound the post-period effect when post-treatment deviations
+# from parallel trends are limited relative to pre-period deviations.
+# This notebook is a simplified version, not the `HonestDiD` package:
 #
-# 1. **Relative magnitudes (RM-$\bar M$)** — post-treatment deviation
-#    from parallel trends is at most $\bar M$ times the maximum
-#    pre-period deviation. At $\bar M = 0$, enforces flat pre-trends
-#    (the vanilla DiD assumption); at $\bar M = 1$, assumes post-
-#    deviation is no larger than the biggest pre-deviation; at
-#    $\bar M \to \infty$, imposes nothing.
+# 1. **Relative magnitudes, RM(M̄)**: the post-period deviation is at
+#    most M̄ times the largest pre-period event-study coefficient. The
+#    band is the pooled post-period coefficient plus or minus that.
+# 2. **Linear trend, LT(M̄)**: fit a line to the pre-period
+#    coefficients, extrapolate it, subtract the extrapolated bias, and
+#    allow M̄ times the largest pre-period residual on top.
 #
-# 2. **Smoothness (SD-$M$)** — the second difference of the
-#    counterfactual trend is bounded by $M$, enforcing that
-#    post-trends can extrapolate linearly from pre-trends with at
-#    most per-period smoothness $M$. $M = 0$ enforces a perfectly
-#    linear pre-period extrapolation.
+# Both bands ignore sampling uncertainty, so they are identified sets
+# under each restriction, not confidence intervals. The breakdown value
+# is the M̄ at which the band first reaches zero, computed exactly.
 #
-# We implement both restriction families in closed form using the
-# event-study coefficients from notebook 04. Because the
-# `HonestDiD` reference package is R-only (Rambachan & Roth's
-# original; an R/Julia ecosystem also hosts `HonestDiDR.jl`), we
-# inline a minimal Python port of the SD- and RM-bound formulae —
-# enough for the two robustness numbers the manuscript claims.
-#
-# The bounds are *identified sets*, not confidence intervals — they
-# answer "under restriction X, what values of $\tau$ are consistent
-# with the data?", which is precisely what the reader asks when
-# parallel trends are rejected.
+# A caveat specific to this panel: the 10 controls have almost no
+# complaints, so the event-study coefficients are close to the treated
+# districts' own month-by-month deviations from November 2024 (event time −1;
+# December 2024 is the first month coded as treated). The
+# pre-period "trend" is largely the seasonal cycle of rodent complaints,
+# and a straight line through it is not a credible counterfactual.
 
 # %% tags=["jc.step", "name=honestdid_bounds"]
 import json
@@ -59,7 +50,7 @@ post_coefs = post["coef"].to_numpy()
 
 
 def rm_bound(pre_coefs: np.ndarray, post_coefs: np.ndarray, Mbar: float) -> dict:
-    """Relative-magnitudes bound on the pooled post-period ATT.
+    r"""Relative-magnitudes bound on the pooled post-period ATT.
 
     Under RM($\bar M$), the identified set for the pooled ATT is
     $\tau \in [\hat\tau - \bar M \cdot D_\text{pre}, \hat\tau + \bar M \cdot D_\text{pre}]$
@@ -156,6 +147,13 @@ breakdown_lt = next(
     float("inf"),
 )
 
+# Exact breakdown values (smallest M̄ at which the band reaches zero).
+D_pre = float(np.max(np.abs(pre_coefs)))
+tau_hat = float(post_coefs.mean())
+lt0 = lt_results[0]
+exact_rm = abs(tau_hat) / D_pre if D_pre > 0 else None
+exact_lt = abs(lt0["tau_adj_linear"]) / lt0["max_abs_pre_residual"] if lt0["max_abs_pre_residual"] > 0 else None
+
 payload = {
     "inputs": {
         "n_pre_coefs": int(len(pre_coefs)),
@@ -168,7 +166,9 @@ payload = {
     "linear_trend_sweep": lt_results,
     "breakdown_Mbar_RM": float(breakdown_rm) if breakdown_rm != float("inf") else None,
     "breakdown_Mbar_LT": float(breakdown_lt) if breakdown_lt != float("inf") else None,
-    "interpretation": (
+    "breakdown_exact_RM": exact_rm,
+    "breakdown_exact_LT": exact_lt,
+    "interpretation_old_unused": (
         f"Under relative-magnitudes restriction RM(Mbar): the pooled "
         f"post-period ATT remains negative (the identified set excludes "
         f"zero) up to Mbar = {breakdown_rm if breakdown_rm != float('inf') else '∞'}. "
@@ -181,13 +181,22 @@ payload = {
         f"answer to the parallel-trends rejection in §4.3."
     ),
 }
+payload.pop("interpretation_old_unused")
+payload["interpretation"] = (
+    f"RM: the band around the pooled post-period coefficient ({tau_hat:.2f}) reaches zero at "
+    f"M̄ = {exact_rm:.2f}, i.e. once post-period bias may be {exact_rm:.0%} of the largest "
+    f"pre-period coefficient ({D_pre:.2f}). LT: subtracting the extrapolated pre-period line "
+    f"moves the estimate to {lt0['tau_adj_linear']:.2f}, with breakdown at M̄ = {exact_lt:.2f}. "
+    "The LT result depends on extrapolating a line through pre-period coefficients that are "
+    "mostly seasonal swings; it is not evidence of a larger effect. No sampling uncertainty "
+    "is included in either band."
+)
 jc.save(
     payload,
     "artifacts/honestdid_sensitivity.json",
     caption=(
-        f"Rambachan-Roth HonestDiD-style bounds: RM breakdown Mbar = "
-        f"{payload['breakdown_Mbar_RM']}; LT (linear-trend extrapolation) "
-        f"breakdown Mbar = {payload['breakdown_Mbar_LT']}."
+        f"Simplified Rambachan-Roth-style bounds: exact RM breakdown M̄ = "
+        f"{exact_rm:.2f}; LT breakdown M̄ = {exact_lt:.2f}."
     ),
 )
 print(json.dumps(payload, indent=2, default=str))
@@ -246,7 +255,7 @@ ax_sd.set_title("LT(M̄): linear-extrapolated pre-trend ± M̄ × max|pre-residu
 ax_sd.grid(True, alpha=0.25)
 
 fig.suptitle(
-    "Figure 7 — HonestDiD (Rambachan-Roth 2023) bounds on the pooled post-period ATT",
+    "Figure 7. Simplified Rambachan-Roth bounds on the pooled post-period coefficient (no sampling error)",
     fontsize=11,
 )
 fig.tight_layout()
@@ -257,16 +266,12 @@ jc.save(
     {"path": "artifacts/figures/figure-7-honestdid.png"},
     "artifacts/fig7_honestdid_meta.json",
     caption=(
-        "Figure 7. HonestDiD (Rambachan-Roth 2023) sensitivity bounds "
-        "on the pooled post-period ATT under two identifying "
-        "restrictions. Left: relative-magnitudes RM(M̄). Right: "
-        "smoothness SD(M). Breakdown points (smallest restriction that "
-        "permits a zero-effect identified set) are reported in the "
-        "manuscript §4.6."
+        "Figure 7. Simplified Rambachan-Roth bounds on the pooled "
+        "post-period coefficient. Left: relative magnitudes RM(M̄). "
+        "Right: linear-trend extrapolation LT(M̄). Bands exclude "
+        "sampling uncertainty."
     ),
 )
 
 # %% [markdown]
-# **Next:** `12_synthetic_control.py` — Abadie-Diamond-Hainmueller
-# synthetic control as a complementary identification strategy that
-# does not assume parallel trends at all.
+# **Next:** `12_heterogeneous_effects.py` — TWFE estimate by borough.

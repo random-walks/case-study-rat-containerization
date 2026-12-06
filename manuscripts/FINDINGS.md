@@ -1,60 +1,77 @@
 # Findings — case-study-rat-containerization
 
-*July 2026 · v4.0.0*
+*December 2026 · v1.1.0*
 
-Auto-generated from `artifacts/reconciled_findings.json`. Regenerations are byte-identical when the underlying numbers do not change; edits to this file are overwritten on next run. See `MANUSCRIPT.md` for the hand-authored narrative.
+Auto-generated from `artifacts/reconciled_findings.json`; edits are overwritten on the next run. See `MANUSCRIPT.md` for the narrative.
 
-## Headline
+## Bottom line
 
-**BJS staggered DiD ATT = -11.93** Rodent complaints per community district per month (*SE* = 0.65, 95% CI [-13.19, -10.66], *p* &lt; .001, *N* = 5,772).
-
-BJS staggered-DiD: across both cohorts (2023 pilot + 2024 citywide rollout), treated community districts experienced a reduction of 11.9 rodent complaints per CD per month post-treatment (95% CI [-13.2, -10.7]).
+Rodent complaints in the 59 treated community districts averaged 40.4 per district per month over 2024-11 to 2026-06, against 56.4 in the same calendar months two years earlier (-28.5%). This is a before/after comparison with no counterfactual. The difference-in-differences design cannot attribute the change to the containerization rule: every standard district was treated on the same date, the only controls are 10 park and airport districts with about 0.14 complaints a month, pre-trends are rejected, the placebo date shows an effect, and the four estimators disagree on magnitude.
 
 ## Panel
 
-- **Geography**: community district (NYC), *N* = 74 units.
-- **Period**: 2020-01 → 2026-06, monthly frequency (*N* = 78 periods).
-- **Observations**: 5,772 CD-month cells.
-- **Total rodent complaints in window**: 232,447.
-- **Cohort 1 (pilot, 2023-07-01)**: 9 treated CDs — MANHATTAN 01, MANHATTAN 02, MANHATTAN 03, MANHATTAN 04, MANHATTAN 05, MANHATTAN 06, MANHATTAN 07, MANHATTAN 08, MANHATTAN 09.
-- **Cohort 2 (citywide rollout, 2024-11-12)**: 50 treated CDs across the remaining boroughs.
-- **Never-treated controls**: 15 irregular districts (airports, parks, cemeteries, geocoding-failure catch-alls).
+- Community districts: 69 (59 treated, 10 never treated).
+- Period: 2020-01 to 2026-06, monthly (78 periods, 5,382 district-months).
+- Rodent complaints in window: 231,241 (1,206 records without a district dropped).
+- Treatment date: 2024-11-12 for all treated districts.
+- Never treated: BRONX 26, BRONX 27, BRONX 28, BROOKLYN 55, MANHATTAN 64, QUEENS 81, QUEENS 82, QUEENS 83, QUEENS 84, STATEN ISLAND 95.
 
-## Cross-estimator agreement
+## Difference-in-differences estimates
 
 | Estimator | ATT | SE | *p* |
 | :--- | ---: | ---: | ---: |
-| TWFE | -10.26 | 1.76 | &lt; .001 |
-| CS | -4.77 | 2.22 | 0.032 |
-| SA | -12.10 | 2.61 | &lt; .001 |
-| BJS | -11.93 | 0.65 | &lt; .001 |
+| TWFE | -13.01 | 1.45 | &lt; .001 |
+| CS | -0.41 | 1.96 | 0.833 |
+| SA | -0.41 | 1.96 | 0.833 |
+| BJS | -13.01 | 1.46 | &lt; .001 |
 
-All four estimators agree in sign. With staggered adoption (two cohorts), TWFE and BJS no longer coincide mechanically — the spread between TWFE (the naive panel fixed-effects estimate) and the heterogeneity-robust triple (CS, SA, BJS) is itself evidence of treatment-effect heterogeneity between the pilot and the citywide cohort.
+Standard errors are clustered by community district for all four estimators (factor-factory 1.1.0); with 10 control clusters they may still be optimistic. TWFE and BJS compare post-period levels with the whole pre-period; CS and SA compare with the period just before treatment. With one cohort and near-zero controls, that choice of baseline is what drives the gap between -13.01 and -0.41.
 
 ## Robustness
 
-| Check | ATT / coef | *p* | Reading |
-| :--- | ---: | ---: | :--- |
-| Placebo t₀ = 2022-07-01 (BJS) | +9.97 | &lt; .001 | Direction of the placebo tells us whether unobserved pre-trends would produce a spurious effect. |
-| Log-outcome TWFE | +0.187 (+20.6%) | 0.119 | Multiplicative specification — see §4.5 for the scale-artifact discussion; read sign against the table value, not this caption. |
-| Post-COVID sample (2022-01 →) | -17.43 | &lt; .001 | Isolates the policy window from 2020 lockdown variance. |
-| Manhattan-only controls (BJS) | -20.20 | &lt; .001 | Manhattan-only slice with per-cohort onsets; thin control pool after 2024-11 — see §4.5. |
-| Phase-in guard (window < 2025-06) | -8.84 | &lt; .001 | Truncates before the 2025–26 medium/large-building phase-ins that partially treat the control pool. |
+Placebo treatment date 2023-11-12 (one year early, post-period truncated):
+
+| Estimator | ATT | SE | *p* |
+| :--- | ---: | ---: | ---: |
+| TWFE | +6.01 | 2.57 | 0.019 |
+| CS | +13.13 | 2.26 | &lt; .001 |
+| SA | +13.13 | 2.26 | &lt; .001 |
+| BJS | +6.01 | 2.57 | 0.019 |
+
+Post-COVID sample (2022-01 onward):
+
+| Estimator | ATT | SE | *p* |
+| :--- | ---: | ---: | ---: |
+| TWFE | -17.83 | 1.93 | &lt; .001 |
+| CS | -0.41 | 1.96 | 0.835 |
+| SA | -0.41 | 1.96 | 0.835 |
+| BJS | -17.83 | 1.93 | &lt; .001 |
+
+Phase-in guard (window ends before 2025-06):
+
+| Estimator | ATT | SE | *p* |
+| :--- | ---: | ---: | ---: |
+| TWFE | -10.28 | 1.91 | &lt; .001 |
+| CS | +2.32 | 1.27 | 0.067 |
+| SA | +2.32 | 1.27 | 0.067 |
+| BJS | -10.28 | 1.91 | &lt; .001 |
+
+Functional form:
+
+| Specification | Coefficient | Implied change | *p* |
+| :--- | ---: | ---: | ---: |
+| TWFE on log(1 + complaints) | -0.289 | -25.1% | &lt; .001 |
+| Poisson PML, CD and month FE | +0.381 | +46.4% | 0.451 |
 
 ## Diagnostics
 
-| Diagnostic | Value | Reading |
-| :--- | ---: | :--- |
-| Parallel-trends joint *F* | *F* = 4.26, *p* &lt; .001 | **Reject** flat pre-trends — see HonestDiD sensitivity in §4.6 and Appendix C. |
-| Breusch-Pagan | *p* &lt; .001 | Heteroskedastic residuals; cluster-robust SEs mitigate. |
-| TWFE *R*² | 0.799 | Within-panel variance absorbed by fixed effects. |
-| Shapiro-Wilk | sampled *p* &lt; .001 | Non-normal residuals — count-data feature; large-*N* CLT applies. |
-
-## Balance (pre-treatment)
-
-Pre-period mean monthly complaints: 51.1 (treated pooled across both cohorts) vs. 1.6 (never-treated controls). Welch *t* = 65.52, *p* &lt; .001, Cohen's *d* = 1.89. Treated community districts carry higher pre-period complaint rates; the staggered-DiD identifying variation is the change from this elevated baseline vs. the contemporaneous change in the never-treated pool.
+| Diagnostic | Value |
+| :--- | :--- |
+| Event-study pre-trend joint *F* | *F*(23, 68) = 10.35, *p* &lt; .001 |
+| Breusch-Pagan | *p* &lt; .001 (heteroskedastic) |
+| Shapiro-Wilk (sampled residuals) | *p* &lt; .001 (non_normal) |
+| TWFE *R*² | 0.791 |
+| Pre-period mean, treated vs control | 53.6 vs 0.14 |
 
 ---
-Author: [Blaise Albis-Burdige](https://blaiseab.com). Stable-override
-`generated_at="stable"` and
-`hostname="showcase-runner"` per `.claude/skills/committed-tearsheets.md`.
+Author: [Blaise Albis-Burdige](https://blaiseab.com). Stable overrides `generated_at="stable"`, `hostname="showcase-runner"`.

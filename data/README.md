@@ -23,14 +23,12 @@ and no network calls are made.
 
 ## Hand-curated
 
-- `rat_mitigation_events_2023.json` — the containerization-policy rollout
-  dates. Sourced from NYC Department of Sanitation press releases and the
-  NYC 311 service-request system changelog. Fields: `unit` (community
-  district), `event_date` (ISO-8601), `kind` (`"pilot" | "rollout"`),
-  `description`.
-- `demographics.csv` (not yet committed; optional) — per-district
-  population + income covariates from the U.S. Census Bureau American
-  Community Survey 5-year table (2019–2023).
+- `rat_mitigation_events_2023.json` — the treatment specification: one
+  citywide cohort (`citywide_2024`), all 59 standard community
+  districts on 2024-11-12, with a `sources` list linking the DSNY
+  announcements and the adopted rule. Event fields: `unit` (community
+  district), `event_date` (ISO-8601), `kind`, `cohort`, `description`.
+  The filename keeps its original year for path stability.
 
 ## Sources
 
@@ -39,10 +37,16 @@ and no network calls are made.
 NYC Open Data Socrata dataset `erm2-nwe9` (311 Service Requests from
 2010 to Present), filtered to `complaint_type = "Rodent"`.
 
-### DOHMH rat inspections (secondary outcome, §4.9)
+### DOHMH rat inspections (secondary outcome, §4.6)
 
 NYC Open Data Socrata dataset `p937-wjvj` (DOHMH Rodent Inspection
 results), filtered to the rat-positive outcomes
 `result in ("Failed for Rat Activity", "Failed for Rat Activity and Other
-Reason")`. Fetched by notebook `14_dohmh_secondary_outcome.py` as the
-inspector-confirmed robustness check on the 311-complaint headline.
+Reason")`. Fetched by notebook `14_dohmh_secondary_outcome.py`. Initial
+inspections are partly triggered by 311 complaints, so this outcome is
+not independent of the primary one.
+
+## Data terms
+
+NYC 311 and DOHMH data are published by the City of New York on NYC
+Open Data under its [Terms of Use](https://www.nyc.gov/home/terms-of-use.page).

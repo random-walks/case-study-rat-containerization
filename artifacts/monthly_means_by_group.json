@@ -1,242 +1,242 @@
 [
   {
     "period": "2020-01-01",
-    "control_mean": 1.3333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 31.847457627118644
   },
   {
     "period": "2020-02-01",
-    "control_mean": 1.8666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 29.423728813559322
   },
   {
     "period": "2020-03-01",
-    "control_mean": 1.4666666666666666,
+    "control_mean": 0.0,
     "treated_mean": 26.93220338983051
   },
   {
     "period": "2020-04-01",
-    "control_mean": 0.6666666666666666,
+    "control_mean": 0.1,
     "treated_mean": 26.627118644067796
   },
   {
     "period": "2020-05-01",
-    "control_mean": 2.7333333333333334,
+    "control_mean": 0.4,
     "treated_mean": 44.898305084745765
   },
   {
     "period": "2020-06-01",
-    "control_mean": 1.8,
+    "control_mean": 0.1,
     "treated_mean": 48.559322033898304
   },
   {
     "period": "2020-07-01",
-    "control_mean": 2.6666666666666665,
+    "control_mean": 0.0,
     "treated_mean": 50.559322033898304
   },
   {
     "period": "2020-08-01",
-    "control_mean": 3.3333333333333335,
+    "control_mean": 0.2,
     "treated_mean": 52.271186440677965
   },
   {
     "period": "2020-09-01",
-    "control_mean": 2.2666666666666666,
+    "control_mean": 0.0,
     "treated_mean": 46.49152542372882
   },
   {
     "period": "2020-10-01",
-    "control_mean": 1.9333333333333333,
+    "control_mean": 0.1,
     "treated_mean": 42.83050847457627
   },
   {
     "period": "2020-11-01",
-    "control_mean": 0.6,
+    "control_mean": 0.1,
     "treated_mean": 32.47457627118644
   },
   {
     "period": "2020-12-01",
-    "control_mean": 0.5333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 29.203389830508474
   },
   {
     "period": "2021-01-01",
-    "control_mean": 0.7333333333333333,
+    "control_mean": 0.1,
     "treated_mean": 35.271186440677965
   },
   {
     "period": "2021-02-01",
-    "control_mean": 0.6,
+    "control_mean": 0.1,
     "treated_mean": 27.74576271186441
   },
   {
     "period": "2021-03-01",
-    "control_mean": 2.533333333333333,
+    "control_mean": 0.1,
     "treated_mean": 48.57627118644068
   },
   {
     "period": "2021-04-01",
-    "control_mean": 1.9333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 53.6271186440678
   },
   {
     "period": "2021-05-01",
-    "control_mean": 3.4,
+    "control_mean": 0.3,
     "treated_mean": 58.66101694915254
   },
   {
     "period": "2021-06-01",
-    "control_mean": 3.7333333333333334,
+    "control_mean": 0.3,
     "treated_mean": 67.9322033898305
   },
   {
     "period": "2021-07-01",
-    "control_mean": 4.533333333333333,
+    "control_mean": 0.3,
     "treated_mean": 68.96610169491525
   },
   {
     "period": "2021-08-01",
-    "control_mean": 2.8666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 66.27118644067797
   },
   {
     "period": "2021-09-01",
-    "control_mean": 1.6666666666666667,
+    "control_mean": 0.4,
     "treated_mean": 61.20338983050848
   },
   {
     "period": "2021-10-01",
-    "control_mean": 2.533333333333333,
+    "control_mean": 0.3,
     "treated_mean": 68.0677966101695
   },
   {
     "period": "2021-11-01",
-    "control_mean": 0.8,
+    "control_mean": 0.5,
     "treated_mean": 50.52542372881356
   },
   {
     "period": "2021-12-01",
-    "control_mean": 0.26666666666666666,
+    "control_mean": 0.1,
     "treated_mean": 44.3728813559322
   },
   {
     "period": "2022-01-01",
-    "control_mean": 0.3333333333333333,
+    "control_mean": 0.1,
     "treated_mean": 43.40677966101695
   },
   {
     "period": "2022-02-01",
-    "control_mean": 1.7333333333333334,
+    "control_mean": 0.0,
     "treated_mean": 40.94915254237288
   },
   {
     "period": "2022-03-01",
-    "control_mean": 2.1333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 55.847457627118644
   },
   {
     "period": "2022-04-01",
-    "control_mean": 1.9333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 55.96610169491525
   },
   {
     "period": "2022-05-01",
-    "control_mean": 2.0,
+    "control_mean": 0.1,
     "treated_mean": 70.59322033898304
   },
   {
     "period": "2022-06-01",
-    "control_mean": 2.466666666666667,
+    "control_mean": 0.2,
     "treated_mean": 76.33898305084746
   },
   {
     "period": "2022-07-01",
-    "control_mean": 1.7333333333333334,
+    "control_mean": 0.0,
     "treated_mean": 76.45762711864407
   },
   {
     "period": "2022-08-01",
-    "control_mean": 2.6666666666666665,
+    "control_mean": 0.1,
     "treated_mean": 72.88135593220339
   },
   {
     "period": "2022-09-01",
-    "control_mean": 1.8666666666666667,
+    "control_mean": 0.1,
     "treated_mean": 63.101694915254235
   },
   {
     "period": "2022-10-01",
-    "control_mean": 0.7333333333333333,
+    "control_mean": 0.1,
     "treated_mean": 55.52542372881356
   },
   {
     "period": "2022-11-01",
-    "control_mean": 1.0,
+    "control_mean": 0.0,
     "treated_mean": 43.932203389830505
   },
   {
     "period": "2022-12-01",
-    "control_mean": 0.6666666666666666,
+    "control_mean": 0.2,
     "treated_mean": 37.03389830508475
   },
   {
     "period": "2023-01-01",
-    "control_mean": 0.26666666666666666,
+    "control_mean": 0.0,
     "treated_mean": 51.59322033898305
   },
   {
     "period": "2023-02-01",
-    "control_mean": 0.2,
+    "control_mean": 0.1,
     "treated_mean": 47.13559322033898
   },
   {
     "period": "2023-03-01",
-    "control_mean": 0.26666666666666666,
+    "control_mean": 0.2,
     "treated_mean": 52.610169491525426
   },
   {
     "period": "2023-04-01",
-    "control_mean": 0.3333333333333333,
+    "control_mean": 0.3,
     "treated_mean": 61.101694915254235
   },
   {
     "period": "2023-05-01",
-    "control_mean": 0.3333333333333333,
+    "control_mean": 0.2,
     "treated_mean": 64.23728813559322
   },
   {
     "period": "2023-06-01",
-    "control_mean": 0.4666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 64.13559322033899
   },
   {
     "period": "2023-07-01",
-    "control_mean": 2.1333333333333333,
+    "control_mean": 0.4,
     "treated_mean": 72.86440677966101
   },
   {
     "period": "2023-08-01",
-    "control_mean": 2.2,
+    "control_mean": 0.2,
     "treated_mean": 76.69491525423729
   },
   {
     "period": "2023-09-01",
-    "control_mean": 1.4,
+    "control_mean": 0.1,
     "treated_mean": 67.59322033898304
   },
   {
     "period": "2023-10-01",
-    "control_mean": 1.6666666666666667,
+    "control_mean": 0.2,
     "treated_mean": 58.20338983050848
   },
   {
     "period": "2023-11-01",
-    "control_mean": 0.5333333333333333,
+    "control_mean": 0.2,
     "treated_mean": 45.440677966101696
   },
   {
     "period": "2023-12-01",
-    "control_mean": 0.4,
+    "control_mean": 0.3,
     "treated_mean": 43.28813559322034
   },
   {
@@ -251,22 +251,22 @@
   },
   {
     "period": "2024-03-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 49.016949152542374
   },
   {
     "period": "2024-04-01",
-    "control_mean": 0.13333333333333333,
+    "control_mean": 0.2,
     "treated_mean": 58.71186440677966
   },
   {
     "period": "2024-05-01",
-    "control_mean": 0.13333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 71.01694915254237
   },
   {
     "period": "2024-06-01",
-    "control_mean": 0.13333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 66.50847457627118
   },
   {
@@ -276,42 +276,42 @@
   },
   {
     "period": "2024-08-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 67.52542372881356
   },
   {
     "period": "2024-09-01",
-    "control_mean": 0.4,
+    "control_mean": 0.1,
     "treated_mean": 64.88135593220339
   },
   {
     "period": "2024-10-01",
-    "control_mean": 0.3333333333333333,
+    "control_mean": 0.4,
     "treated_mean": 54.3728813559322
   },
   {
     "period": "2024-11-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.1,
     "treated_mean": 40.779661016949156
   },
   {
     "period": "2024-12-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.1,
     "treated_mean": 31.677966101694917
   },
   {
     "period": "2025-01-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.1,
     "treated_mean": 36.932203389830505
   },
   {
     "period": "2025-02-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.1,
     "treated_mean": 35.186440677966104
   },
   {
     "period": "2025-03-01",
-    "control_mean": 0.13333333333333333,
+    "control_mean": 0.2,
     "treated_mean": 49.05084745762712
   },
   {
@@ -321,12 +321,12 @@
   },
   {
     "period": "2025-05-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 56.45762711864407
   },
   {
     "period": "2025-06-01",
-    "control_mean": 0.13333333333333333,
+    "control_mean": 0.2,
     "treated_mean": 62.57627118644068
   },
   {
@@ -336,12 +336,12 @@
   },
   {
     "period": "2025-08-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 57.40677966101695
   },
   {
     "period": "2025-09-01",
-    "control_mean": 0.13333333333333333,
+    "control_mean": 0.2,
     "treated_mean": 47.16949152542373
   },
   {
@@ -351,42 +351,42 @@
   },
   {
     "period": "2025-11-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.1,
     "treated_mean": 22.93220338983051
   },
   {
     "period": "2025-12-01",
-    "control_mean": 0.06666666666666667,
+    "control_mean": 0.0,
     "treated_mean": 19.1864406779661
   },
   {
     "period": "2026-01-01",
-    "control_mean": 0.2,
+    "control_mean": 0.0,
     "treated_mean": 22.593220338983052
   },
   {
     "period": "2026-02-01",
-    "control_mean": 0.4,
+    "control_mean": 0.1,
     "treated_mean": 19.949152542372882
   },
   {
     "period": "2026-03-01",
-    "control_mean": 1.3333333333333333,
+    "control_mean": 0.0,
     "treated_mean": 34.96610169491525
   },
   {
     "period": "2026-04-01",
-    "control_mean": 1.5333333333333334,
+    "control_mean": 0.0,
     "treated_mean": 35.20338983050848
   },
   {
     "period": "2026-05-01",
-    "control_mean": 2.2666666666666666,
+    "control_mean": 0.1,
     "treated_mean": 47.067796610169495
   },
   {
     "period": "2026-06-01",
-    "control_mean": 1.8,
+    "control_mean": 0.1,
     "treated_mean": 44.40677966101695
   }
 ]

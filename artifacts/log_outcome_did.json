@@ -1,12 +1,25 @@
 {
-  "coef_treatment_log": 0.18731812865959285,
-  "se": 0.12026559400837356,
-  "p_value": 0.11934301116956912,
-  "ci_95": [
-    -0.04839810417613544,
-    0.42303436149532114
-  ],
-  "r_squared": 0.9400915744932457,
-  "pct_change_point_est": 20.601089065681965,
-  "interpretation": "exp(coef) - 1 is the fractional change in expected complaints per CD per month."
+  "log1p_twfe": {
+    "coef_treatment_log": -0.28942726338273517,
+    "se": 0.03403247289116789,
+    "p_value": 1.824677825602104e-17,
+    "ci_95": [
+      -0.35612968455426,
+      -0.22272484221121036
+    ],
+    "pct_change_point_est": -25.130775172807052,
+    "interpretation": "exp(coef) - 1 is the approximate proportional change in (1 + complaints)."
+  },
+  "ppml": {
+    "coef_treatment": 0.38132901535758157,
+    "se": 0.5054003632621279,
+    "p_value": 0.4505437707008202,
+    "ci_95": [
+      -0.6092374944096494,
+      1.3718955251248124
+    ],
+    "pct_change_point_est": 46.422928008636944,
+    "n_units": 69,
+    "n_control_units": 10
+  }
 }

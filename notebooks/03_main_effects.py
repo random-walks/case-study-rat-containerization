@@ -8,11 +8,16 @@
 #
 # Runs TWFE, Callaway-Sant'Anna (CS), Sun-Abraham (SA), and
 # Borusyak-Jaravel-Spiess (BJS) on the community-district × month panel.
-# Adoption is STAGGERED (2023-07-01 pilot + 2024-11-12 citywide, built as
-# two TreatmentEvents in notebook 01), so TWFE and the robust triple are
-# expected to diverge under cohort heterogeneity. Cross-estimator sign
-# agreement is the primary invariant; the spread across methods is itself
-# diagnostic evidence about heterogeneity, not a bug.
+# There is a single treatment date (the citywide 2024-11-12 rule), so the
+# four estimators target the same contrast: 59 treated districts against
+# 10 park/airport districts. Differences between them reflect estimator
+# mechanics, not cohort heterogeneity.
+#
+# Standard errors: factor-factory >= 1.1.0 clusters all four estimators
+# by community district with `cluster="unit_id"` (TWFE via linearmodels;
+# BJS with the Borusyak-Jaravel-Spiess Theorem 3 conservative variance;
+# CS and SA with unit-level influence functions). With only 10 control
+# clusters, even clustered SEs can be optimistic.
 
 # %% tags=["jc.step", "name=did_results"]
 from pathlib import Path
@@ -52,7 +57,7 @@ payload = {
     for r in results
 }
 jc.save(payload, "artifacts/did_results.json",
-        caption="Four-estimator staggered DiD on NYC rat containerization (2023 pilot + 2024 citywide cohorts).")
+        caption="Four DiD estimators, NYC residential containerization rule (single citywide cohort, 2024-11-12).")
 
 # %% tags=["jc.table", "name=main_results"]
 import json
@@ -78,11 +83,11 @@ df["p"] = df["p"].astype(str)  # #13 workaround
 jc.table(
     df,
     name="main_results",
-    caption="Table 2. Four DiD estimators of the containerization-pilot effect.",
+    caption="Table 2. Four DiD estimators of the citywide containerization-rule effect.",
     notes=(
-        "ATT reported in monthly Rodent-complaint units (lower = fewer complaints). "
-        "Cluster-robust SEs at the community-district level. "
-        "Treated N = 9 CDs × 60 months = 540; Control N = 65 CDs × 60 months = 3,900."
+        "ATT in monthly rodent complaints per community district (negative = fewer). "
+        "SEs clustered by community district (factor-factory 1.1). "
+        "59 treated CDs and 10 never-treated park/airport CDs × 78 months."
     ),
 )
 print(df.to_string(index=False))

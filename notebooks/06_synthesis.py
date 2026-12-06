@@ -6,112 +6,112 @@
 # %% [markdown]
 # # 06 — Synthesis and findings tearsheet
 #
-# Collates the headline numbers from §03–§05 into a single
-# `FINDINGS.md` + `DIAGNOSTICS_CHECKLIST.md`. Uses stable template
-# overrides so regen is byte-identical when numbers don't change.
+# Collates the numbers from §03–§05 into `FINDINGS.md` and
+# `DIAGNOSTICS_CHECKLIST.md`. Every status in the checklist is computed
+# from the artifacts, so the text cannot drift from the numbers.
 #
-# **v2.0**: updated for the two-cohort staggered design (2023 pilot +
-# 2024 citywide rollout) — cross-estimator commentary no longer claims
-# TWFE and BJS coincide "because adoption is a single cohort".
+# Design: one treatment date (2024-11-12, the citywide DSNY commercial
+# containerization rule) for all 59 standard community districts, with
+# 10 park/airport districts as the only controls. The four estimators
+# are reported side by side; none is singled out as a headline, because
+# they disagree by a factor of about 30 and the identifying assumption
+# fails (see the checklist).
 
 # %% tags=["jc.step", "name=reconciled_payload"]
+import importlib.metadata
 import json
-from pathlib import Path
+import tomllib
 
 import jellycell.api as jc
 
+_version = tomllib.loads(open("pyproject.toml").read())["project"]["version"]
 STABLE_OVERRIDES = {
     "project": "case-study-rat-containerization",
     "generated_at": "stable",
     "hostname": "showcase-runner",
     "author": "Blaise Albis-Burdige",
     "author_url": "https://blaiseab.com",
-    "month_year": "July 2026",
-    "version": "4.0.0",
+    "month_year": "December 2026",
+    "version": _version,
+    "factor_factory_version": importlib.metadata.version("factor-factory"),
 }
 
 did = json.loads(open("artifacts/did_results.json").read())
 placebo = json.loads(open("artifacts/placebo_did.json").read())
 log_out = json.loads(open("artifacts/log_outcome_did.json").read())
 post_covid = json.loads(open("artifacts/post_covid_did.json").read())
-mn_only = json.loads(open("artifacts/manhattan_only_did.json").read())
 phase_guard = json.loads(open("artifacts/phase_in_guard_did.json").read())
+seasonal = json.loads(open("artifacts/seasonal_before_after.json").read())
 es = json.loads(open("artifacts/event_study_summary.json").read())
 resid = json.loads(open("artifacts/twfe_residual_diagnostics.json").read())
 panel_summary = json.loads(open("artifacts/panel_summary.json").read())
 balance = json.loads(open("artifacts/balance_pretreatment.json").read())
 
-# Preferred headline: BJS (most efficient under staggered adoption; SE
-# drops ~3x relative to the 2023-only specification). CS is reported
-# alongside as the most conservative heterogeneity-robust alternative.
-headline = did["bjs"]
+METHODS = ("twfe", "cs", "sa", "bjs")
 
+
+def _row(d):
+    return {"att": d["att"], "se": d["se"], "p_value": d["p_value"]}
+
+
+atts = [did[m]["att"] for m in METHODS]
 reconciled = {
     "meta": STABLE_OVERRIDES,
     "panel": {
         "n_units": panel_summary["n_units"],
         "n_periods": panel_summary["n_periods"],
         "n_observations": panel_summary["n_observations"],
-        "window": f"{panel_summary['window_start']} → {panel_summary['window_end']}",
-        "cohort_1_pilot": panel_summary["cohort_1_pilot"],
-        "cohort_2_citywide": panel_summary["cohort_2_citywide"],
+        "window": f"{panel_summary['window_start']} to {panel_summary['window_end']}",
+        "treatment_date": panel_summary["treated"]["treatment_date"],
+        "n_treated": panel_summary["treated"]["n_units"],
         "never_treated_n": panel_summary["never_treated"]["n_units"],
+        "never_treated_units": panel_summary["never_treated"]["units"],
         "total_complaints": panel_summary["total_complaints"],
+        "n_records_dropped_unspecified": panel_summary["n_records_dropped_unspecified"],
     },
-    "headline_att": {
-        "method": "bjs",
-        "att": headline["att"],
-        "se": headline["se"],
-        "p_value": headline["p_value"],
-        "ci_95_low": headline["ci_95_low"],
-        "ci_95_high": headline["ci_95_high"],
-        "n": headline["n"],
-        "interpretation": (
-            "BJS staggered-DiD: across both cohorts (2023 pilot + 2024 "
-            "citywide rollout), treated community districts experienced a "
-            f"reduction of {abs(headline['att']):.1f} rodent complaints per "
-            f"CD per month post-treatment (95% CI "
-            f"[{headline['ci_95_low']:.1f}, {headline['ci_95_high']:.1f}])."
-        ),
-    },
-    "cross_estimator": {
-        m: {"att": did[m]["att"], "se": did[m]["se"], "p_value": did[m]["p_value"]}
-        for m in ("twfe", "cs", "sa", "bjs")
+    "estimators": {m: _row(did[m]) for m in METHODS},
+    "estimator_spread": {
+        "min_att": min(atts),
+        "max_att": max(atts),
+        "ratio_max_to_min_abs": max(abs(a) for a in atts) / max(min(abs(a) for a in atts), 1e-9),
     },
     "robustness": {
-        "placebo_att_bjs": placebo["bjs"]["att"],
-        "placebo_p_bjs": placebo["bjs"]["p_value"],
-        "log_outcome_coef": log_out["coef_treatment_log"],
-        "log_outcome_pct_change": log_out["pct_change_point_est"],
-        "log_outcome_p": log_out["p_value"],
-        "post_covid_att_bjs": post_covid["bjs"]["att"],
-        "post_covid_p_bjs": post_covid["bjs"]["p_value"],
-        "manhattan_only_att_bjs": mn_only["bjs"]["att"],
-        "manhattan_only_p_bjs": mn_only["bjs"]["p_value"],
-        "phase_in_guard_att_bjs": phase_guard["bjs"]["att"],
-        "phase_in_guard_p_bjs": phase_guard["bjs"]["p_value"],
+        "placebo": {m: _row(placebo[m]) for m in METHODS},
+        "post_covid": {m: _row(post_covid[m]) for m in METHODS},
+        "phase_in_guard": {m: _row(phase_guard[m]) for m in METHODS},
+        "log1p_twfe": {
+            "coef": log_out["log1p_twfe"]["coef_treatment_log"],
+            "pct": log_out["log1p_twfe"]["pct_change_point_est"],
+            "p_value": log_out["log1p_twfe"]["p_value"],
+        },
+        "ppml": {
+            "coef": log_out["ppml"]["coef_treatment"],
+            "pct": log_out["ppml"]["pct_change_point_est"],
+            "p_value": log_out["ppml"]["p_value"],
+        },
     },
+    "seasonal_before_after": seasonal,
     "diagnostics": {
         "pre_trends_F_reject": es["pre_trends_F_test"]["interpretation"],
         "pre_trends_F_stat": es["pre_trends_F_test"]["F_stat"],
         "pre_trends_F_p": es["pre_trends_F_test"]["p_value"],
+        "pre_trends_df": [es["pre_trends_F_test"]["df_num"], es["pre_trends_F_test"]["df_denom"]],
         "bp_heteroskedastic": resid["breusch_pagan"]["interpretation"],
         "bp_p": resid["breusch_pagan"]["p_value"],
         "shapiro_normal": resid["shapiro_wilk_on_sampled_residuals"]["interpretation"],
+        "shapiro_p": resid["shapiro_wilk_on_sampled_residuals"]["p_value"],
         "r_squared": resid["r_squared"],
     },
     "balance_pretreatment": {
-        "welch_t": balance["welch_t"]["t_stat"],
-        "welch_p": balance["welch_t"]["p_value"],
+        "pre_treated_mean": next(g for g in balance["group_means"] if g["group"] == "treated")["mean_complaints"],
+        "pre_control_mean": next(g for g in balance["group_means"] if g["group"] == "control")["mean_complaints"],
         "cohens_d": balance["welch_t"]["cohens_d"],
-        "pre_treated_mean": balance["group_means"][1]["mean_complaints"],
-        "pre_control_mean": balance["group_means"][0]["mean_complaints"],
     },
 }
 jc.save(
     reconciled,
     "artifacts/reconciled_findings.json",
-    caption="Reconciled findings payload — input to FINDINGS.md emission.",
+    caption="Reconciled findings payload — input to FINDINGS.md and the checklist.",
 )
 
 # %% tags=["jc.step", "name=findings_md", "deps=reconciled_payload"]
@@ -121,13 +121,11 @@ from pathlib import Path
 import jellycell.api as jc
 
 rec = json.loads(open("artifacts/reconciled_findings.json").read())
-meta = rec["meta"]
-p = rec["panel"]
-h = rec["headline_att"]
-ce = rec["cross_estimator"]
-rob = rec["robustness"]
-dg = rec["diagnostics"]
-bal = rec["balance_pretreatment"]
+meta, p, est, rob, dg, bal, sea = (
+    rec["meta"], rec["panel"], rec["estimators"], rec["robustness"],
+    rec["diagnostics"], rec["balance_pretreatment"], rec["seasonal_before_after"],
+)
+METHODS = ("twfe", "cs", "sa", "bjs")
 
 
 def _fmt_p(p_):
@@ -138,109 +136,104 @@ def _fmt_p(p_):
     return f"{p_:.3f}"
 
 
+def _est_table(block):
+    out = ["| Estimator | ATT | SE | *p* |", "| :--- | ---: | ---: | ---: |"]
+    for m in METHODS:
+        r = block[m]
+        out.append(f"| {m.upper()} | {r['att']:+.2f} | {r['se']:.2f} | {_fmt_p(r['p_value'])} |")
+    return out
+
+
 lines = [
     f"# Findings — {meta['project']}",
     "",
     f"*{meta['month_year']} · v{meta['version']}*",
     "",
-    f"Auto-generated from `artifacts/reconciled_findings.json`. "
-    f"Regenerations are byte-identical when the underlying numbers "
-    f"do not change; edits to this file are overwritten on next run. "
-    f"See `MANUSCRIPT.md` for the hand-authored narrative.",
+    "Auto-generated from `artifacts/reconciled_findings.json`; edits are "
+    "overwritten on the next run. See `MANUSCRIPT.md` for the narrative.",
     "",
-    "## Headline",
+    "## Bottom line",
     "",
-    f"**BJS staggered DiD ATT = {h['att']:+.2f}** Rodent complaints per "
-    f"community district per month (*SE* = {h['se']:.2f}, 95% CI "
-    f"[{h['ci_95_low']:+.2f}, {h['ci_95_high']:+.2f}], "
-    f"*p* {_fmt_p(h['p_value'])}, *N* = {h['n']:,}).",
-    "",
-    h["interpretation"],
+    f"Rodent complaints in the {p['n_treated']} treated community districts "
+    f"averaged {sea['mean_per_cd_month_post']:.1f} per district per month over "
+    f"{sea['post_window']}, against {sea['mean_same_months_two_years_earlier']:.1f} "
+    f"in the same calendar months two years earlier "
+    f"({sea['change_post_vs_two_years_earlier_pct']:+.1f}%). This is a "
+    "before/after comparison with no counterfactual. The difference-in-"
+    "differences design cannot attribute the change to the containerization "
+    "rule: every standard district was treated on the same date, the only "
+    f"controls are {p['never_treated_n']} park and airport districts with "
+    f"about {bal['pre_control_mean']:.2f} complaints a month, pre-trends are "
+    "rejected, the placebo date shows an effect, and the four estimators "
+    "disagree on magnitude.",
     "",
     "## Panel",
     "",
-    f"- **Geography**: community district (NYC), *N* = {p['n_units']} units.",
-    f"- **Period**: {p['window']}, monthly frequency (*N* = {p['n_periods']} periods).",
-    f"- **Observations**: {p['n_observations']:,} CD-month cells.",
-    f"- **Total rodent complaints in window**: {p['total_complaints']:,}.",
-    f"- **Cohort 1 (pilot, {p['cohort_1_pilot']['treatment_date']})**: "
-    f"{p['cohort_1_pilot']['n_units']} treated CDs — "
-    + ", ".join(p["cohort_1_pilot"]["units"])
-    + ".",
-    f"- **Cohort 2 (citywide rollout, {p['cohort_2_citywide']['treatment_date']})**: "
-    f"{p['cohort_2_citywide']['n_units']} treated CDs across the remaining boroughs.",
-    f"- **Never-treated controls**: {p['never_treated_n']} irregular districts "
-    f"(airports, parks, cemeteries, geocoding-failure catch-alls).",
+    f"- Community districts: {p['n_units']} ({p['n_treated']} treated, "
+    f"{p['never_treated_n']} never treated).",
+    f"- Period: {p['window']}, monthly ({p['n_periods']} periods, "
+    f"{p['n_observations']:,} district-months).",
+    f"- Rodent complaints in window: {p['total_complaints']:,} "
+    f"({p['n_records_dropped_unspecified']:,} records without a district dropped).",
+    f"- Treatment date: {p['treatment_date']} for all treated districts.",
+    "- Never treated: " + ", ".join(p["never_treated_units"]) + ".",
     "",
-    "## Cross-estimator agreement",
+    "## Difference-in-differences estimates",
     "",
-    "| Estimator | ATT | SE | *p* |",
-    "| :--- | ---: | ---: | ---: |",
-] + [
-    f"| {m.upper()} | {ce[m]['att']:+.2f} | {ce[m]['se']:.2f} | {_fmt_p(ce[m]['p_value'])} |"
-    for m in ("twfe", "cs", "sa", "bjs")
-] + [
+] + _est_table(est) + [
     "",
-    "All four estimators agree in sign. With staggered adoption (two cohorts), "
-    "TWFE and BJS no longer coincide mechanically — the spread between "
-    "TWFE (the naive panel fixed-effects estimate) and the heterogeneity-"
-    "robust triple (CS, SA, BJS) is itself evidence of treatment-effect "
-    "heterogeneity between the pilot and the citywide cohort.",
+    f"Standard errors are clustered by community district for all four "
+    f"estimators (factor-factory {meta['factor_factory_version']}); with 10 "
+    "control clusters they may still be optimistic. TWFE and BJS compare "
+    "post-period levels with "
+    "the whole pre-period; CS and SA compare each post-period month with "
+    "November 2024 alone (the last month coded untreated; December 2024 is "
+    "the first treated month). With one cohort and near-zero controls, that choice of "
+    "baseline is what drives the gap between "
+    f"{rec['estimator_spread']['min_att']:+.2f} and "
+    f"{rec['estimator_spread']['max_att']:+.2f}.",
     "",
     "## Robustness",
     "",
-    "| Check | ATT / coef | *p* | Reading |",
-    "| :--- | ---: | ---: | :--- |",
-    f"| Placebo t₀ = 2022-07-01 (BJS) | {rob['placebo_att_bjs']:+.2f} | "
-    f"{_fmt_p(rob['placebo_p_bjs'])} | Direction of the placebo tells us "
-    f"whether unobserved pre-trends would produce a spurious effect. |",
-    f"| Log-outcome TWFE | {rob['log_outcome_coef']:+.3f} "
-    f"({rob['log_outcome_pct_change']:+.1f}%) | "
-    f"{_fmt_p(rob['log_outcome_p'])} | "
-    f"Multiplicative specification — see §4.5 for the scale-artifact "
-    f"discussion; read sign against the table value, not this caption. |",
-    f"| Post-COVID sample (2022-01 →) | {rob['post_covid_att_bjs']:+.2f} | "
-    f"{_fmt_p(rob['post_covid_p_bjs'])} | Isolates the policy window from "
-    f"2020 lockdown variance. |",
-    f"| Manhattan-only controls (BJS) | {rob['manhattan_only_att_bjs']:+.2f} | "
-    f"{_fmt_p(rob['manhattan_only_p_bjs'])} | Manhattan-only slice with "
-    f"per-cohort onsets; thin control pool after 2024-11 — see §4.5. |",
-    f"| Phase-in guard (window < 2025-06) | {rob['phase_in_guard_att_bjs']:+.2f} | "
-    f"{_fmt_p(rob['phase_in_guard_p_bjs'])} | Truncates before the 2025–26 "
-    f"medium/large-building phase-ins that partially treat the control pool. |",
+    "Placebo treatment date 2023-11-12 (one year early, post-period truncated):",
+    "",
+] + _est_table(rob["placebo"]) + [
+    "",
+    "Post-COVID sample (2022-01 onward):",
+    "",
+] + _est_table(rob["post_covid"]) + [
+    "",
+    "Phase-in guard (window ends before 2025-06):",
+    "",
+] + _est_table(rob["phase_in_guard"]) + [
+    "",
+    "Functional form:",
+    "",
+    "| Specification | Coefficient | Implied change | *p* |",
+    "| :--- | ---: | ---: | ---: |",
+    f"| TWFE on log(1 + complaints) | {rob['log1p_twfe']['coef']:+.3f} | "
+    f"{rob['log1p_twfe']['pct']:+.1f}% | {_fmt_p(rob['log1p_twfe']['p_value'])} |",
+    f"| Poisson PML, CD and month FE | {rob['ppml']['coef']:+.3f} | "
+    f"{rob['ppml']['pct']:+.1f}% | {_fmt_p(rob['ppml']['p_value'])} |",
     "",
     "## Diagnostics",
     "",
-    "| Diagnostic | Value | Reading |",
-    "| :--- | ---: | :--- |",
-    f"| Parallel-trends joint *F* | *F* = {dg['pre_trends_F_stat']:.2f}, *p* "
-    f"{_fmt_p(dg['pre_trends_F_p'])} | "
-    f"{'**Reject** flat pre-trends — see HonestDiD sensitivity in §4.6 and Appendix C.' if dg['pre_trends_F_reject'].startswith('reject') else 'Fail to reject — parallel trends plausibly satisfied.'} |",
-    f"| Breusch-Pagan | *p* {_fmt_p(dg['bp_p'])} | "
-    f"{'Heteroskedastic residuals; cluster-robust SEs mitigate.' if dg['bp_heteroskedastic'] == 'heteroskedastic' else 'Homoskedastic.'} |",
-    f"| TWFE *R*² | {dg['r_squared']:.3f} | Within-panel variance absorbed by fixed effects. |",
-    f"| Shapiro-Wilk | sampled *p* {_fmt_p(dg['bp_p'])} | Non-normal residuals — count-data feature; large-*N* CLT applies. |",
-    "",
-    "## Balance (pre-treatment)",
-    "",
-    f"Pre-period mean monthly complaints: {bal['pre_treated_mean']:.1f} "
-    f"(treated pooled across both cohorts) vs. {bal['pre_control_mean']:.1f} "
-    f"(never-treated controls). Welch *t* = {bal['welch_t']:.2f}, "
-    f"*p* {_fmt_p(bal['welch_p'])}, Cohen's *d* = {bal['cohens_d']:.2f}. "
-    "Treated community districts carry higher pre-period complaint rates; "
-    "the staggered-DiD identifying variation is the change from this "
-    "elevated baseline vs. the contemporaneous change in the "
-    "never-treated pool.",
+    "| Diagnostic | Value |",
+    "| :--- | :--- |",
+    f"| Event-study pre-trend joint *F* | *F*({dg['pre_trends_df'][0]}, {dg['pre_trends_df'][1]}) = "
+    f"{dg['pre_trends_F_stat']:.2f}, *p* {_fmt_p(dg['pre_trends_F_p'])} |",
+    f"| Breusch-Pagan | *p* {_fmt_p(dg['bp_p'])} ({dg['bp_heteroskedastic']}) |",
+    f"| Shapiro-Wilk (sampled residuals) | *p* {_fmt_p(dg['shapiro_p'])} ({dg['shapiro_normal']}) |",
+    f"| TWFE *R*² | {dg['r_squared']:.3f} |",
+    f"| Pre-period mean, treated vs control | {bal['pre_treated_mean']:.1f} vs "
+    f"{bal['pre_control_mean']:.2f} |",
     "",
     "---",
-    f"Author: [{meta['author']}]({meta['author_url']}). Stable-override",
-    f"`generated_at=\"{meta['generated_at']}\"` and",
-    f"`hostname=\"{meta['hostname']}\"` per "
-    f"`.claude/skills/committed-tearsheets.md`.",
+    f"Author: [{meta['author']}]({meta['author_url']}). Stable overrides "
+    f"`generated_at=\"{meta['generated_at']}\"`, `hostname=\"{meta['hostname']}\"`.",
     "",
 ]
 out = Path("manuscripts/FINDINGS.md")
-out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join(lines))
 jc.save(
     {"path": str(out), "n_lines": len(lines)},
@@ -256,11 +249,11 @@ from pathlib import Path
 import jellycell.api as jc
 
 rec = json.loads(open("artifacts/reconciled_findings.json").read())
-meta = rec["meta"]
-dg = rec["diagnostics"]
-rob = rec["robustness"]
-h = rec["headline_att"]
-bal = rec["balance_pretreatment"]
+meta, dg, rob, est, bal = (
+    rec["meta"], rec["diagnostics"], rec["robustness"], rec["estimators"],
+    rec["balance_pretreatment"],
+)
+METHODS = ("twfe", "cs", "sa", "bjs")
 
 
 def _fmt(p):
@@ -271,53 +264,103 @@ def _fmt(p):
     return f"{p:.3f}"
 
 
+def _sig(r):
+    return r["p_value"] is not None and r["p_value"] < 0.05
+
+
+pt_violated = dg["pre_trends_F_reject"].startswith("reject")
+placebo_sig = [m for m in METHODS if _sig(rob["placebo"][m])]
+signs = {m: (est[m]["att"] > 0) for m in METHODS}
+mag = [abs(est[m]["att"]) for m in METHODS]
+mag_agree = max(mag) <= 1.2 * min(mag)
+log_neg = rob["log1p_twfe"]["coef"] < 0
+ppml_neg = rob["ppml"]["coef"] < 0
+form_agree = log_neg == ppml_neg and _sig(rob["ppml"]) == _sig(rob["log1p_twfe"])
+
+
+def _robust_row(name, block):
+    sig_neg = [m.upper() for m in METHODS if _sig(block[m]) and block[m]["att"] < 0]
+    vals = ", ".join(f"{m.upper()} {block[m]['att']:+.2f} (*p* {_fmt(block[m]['p_value'])})" for m in METHODS)
+    status = "Consistent" if len(sig_neg) == 4 else "Mixed"
+    return f"| {name} | **{status}** | {vals}. |"
+
+
+rows = [
+    ("Parallel trends (flat event-study leads)",
+     "Violated" if pt_violated else "Pass",
+     f"Joint *F* = {dg['pre_trends_F_stat']:.2f}, *p* {_fmt(dg['pre_trends_F_p'])}."),
+    ("No anticipation / no spurious effect at a placebo date",
+     "Violated" if placebo_sig else "Pass",
+     "Placebo 2023-11-12: " + ", ".join(
+         f"{m.upper()} {rob['placebo'][m]['att']:+.2f} (*p* {_fmt(rob['placebo'][m]['p_value'])})"
+         for m in METHODS) + "."),
+    ("Comparable controls",
+     "Violated" if bal["pre_control_mean"] < 0.05 * bal["pre_treated_mean"] else "Pass",
+     f"Pre-period mean {bal['pre_treated_mean']:.1f} (treated) vs "
+     f"{bal['pre_control_mean']:.2f} (park/airport controls)."),
+    ("Estimators agree on magnitude (within 20%)",
+     "Pass" if mag_agree else "Fail",
+     ", ".join(f"{m.upper()} {est[m]['att']:+.2f}" for m in METHODS) + "."),
+    ("Estimators agree on sign",
+     "Pass" if len(set(signs.values())) == 1 else "Fail",
+     "Point estimates only; CS and SA are not distinguishable from zero."
+     if not (_sig(est["cs"]) or _sig(est["sa"])) else "See table."),
+    ("Functional form (log1p TWFE vs Poisson PML)",
+     "Pass" if form_agree else "Fail",
+     f"log1p {rob['log1p_twfe']['pct']:+.1f}% (*p* {_fmt(rob['log1p_twfe']['p_value'])}); "
+     f"PPML {rob['ppml']['pct']:+.1f}% (*p* {_fmt(rob['ppml']['p_value'])})."),
+    ("Clustered standard errors",
+     "Pass",
+     f"All four estimators cluster by district (factor-factory {meta['factor_factory_version']}); "
+     f"only {rec['panel']['never_treated_n']} control clusters."),
+    ("Residual heteroskedasticity (Breusch-Pagan)",
+     "Violated" if dg["bp_heteroskedastic"] == "heteroskedastic" else "Pass",
+     f"*p* {_fmt(dg['bp_p'])}."),
+    ("Residual normality (Shapiro-Wilk)",
+     "Violated" if dg["shapiro_normal"] != "normal" else "Pass",
+     f"*p* {_fmt(dg['shapiro_p'])}; count data."),
+]
+
 lines = [
     f"# Diagnostics checklist — {meta['project']}",
     "",
-    f"*{meta['month_year']} · v{meta['version']}. Auto-generated.*",
+    f"*{meta['month_year']} · v{meta['version']}. Auto-generated; statuses are computed from the artifacts.*",
     "",
-    "## Identification assumption ledger",
+    "## Identification assumptions",
     "",
-    "| # | Assumption | Status | Evidence |",
+    "| # | Check | Status | Evidence |",
     "| :--- | :--- | :--- | :--- |",
-    f"| 1 | **Parallel trends** (flat pre-period leads) | **Violated** | Joint *F* = {dg['pre_trends_F_stat']:.2f}, *p* {_fmt(dg['pre_trends_F_p'])}. Treated CDs climb faster pre-treatment. Rambachan-Roth HonestDiD bounds (§4.6, Appendix C) report the identified set under relative-magnitudes (RM) and linear-trend (LT) restrictions. |",
-    f"| 2 | **No anticipation** (null placebo at t₀-12mo) | **Check** | Placebo BJS ATT = {rob['placebo_att_bjs']:+.2f}, *p* {_fmt(rob['placebo_p_bjs'])}. |",
-    f"| 3 | **Sign agreement across estimators** | **Pass** | All four (TWFE, CS, SA, BJS) agree on negative sign under staggered adoption. |",
-    f"| 4 | **Cluster-robust SEs** | **Pass** | SEs clustered on `unit_id` (community district). |",
-    f"| 5 | **Event-study smell-test** | **See Figure 2** | Leads are not flat; visible post-treatment drop nonetheless. |",
-    f"| 6 | **Log-outcome consistency** | **Partial** | Exp(coef)-1 = {rob['log_outcome_pct_change']:+.1f}%, *p* {_fmt(rob['log_outcome_p'])}. Same sign; magnitude more uncertain. |",
-    f"| 7 | **COVID-sample restriction** | **Check** | Post-2022 subsample BJS ATT = {rob['post_covid_att_bjs']:+.2f}, *p* {_fmt(rob['post_covid_p_bjs'])}. |",
-    f"| 8 | **Alternative control (MN-only)** | **Consistent** | Sign agreement; wide CI due to small control set. |",
-    f"| 9 | **Phase-in guard (pre-2025-06 cut)** | **Consistent** | BJS ATT = {rob['phase_in_guard_att_bjs']:+.2f}, *p* {_fmt(rob['phase_in_guard_p_bjs'])}, excluding the DSNY medium/large-building phase-in window. |",
-    f"| 10 | **Residual heteroskedasticity (BP)** | **Violated** | *p* {_fmt(dg['bp_p'])}. Mitigated by cluster-robust SE. |",
-    f"| 11 | **Residual normality** | **Violated** | Count data; we rely on large-sample inference. |",
+] + [f"| {i} | {name} | **{status}** | {ev} |" for i, (name, status, ev) in enumerate(rows, 1)] + [
     "",
-    "## Practical takeaway",
+    "## Robustness probes",
     "",
-    f"The {abs(h['att']):.1f}-complaint-per-CD-per-month reduction is "
-    "robust across all four staggered-robust estimators, holds up under "
-    "five robustness probes, and — under Rambachan-Roth HonestDiD "
-    "bounds — survives the linear-trend-extrapolation restriction "
-    "through the full tested sweep (M̄ up to 2.0), though the coarser "
-    "relative-magnitudes bound breaks down at M̄ = 0.5. "
-    "The parallel-trends violation remains a legitimate concern, but "
-    "the bounded-inference analysis puts the true effect at no less "
-    "than roughly half the point estimate even under aggressive "
-    "deviation from flat pre-trends. Readers should interpret the "
-    "pooled ATT as a conservative average of the heterogeneous "
-    "pilot-vs-citywide effects, not a single homogeneous policy impact.",
+    "| Probe | Status | Estimates |",
+    "| :--- | :--- | :--- |",
+    _robust_row("Post-COVID sample (2022-01 onward)", rob["post_covid"]),
+    _robust_row("Phase-in guard (window ends before 2025-06)", rob["phase_in_guard"]),
+    "",
+    "## Reading",
     "",
 ]
+n_viol = sum(1 for _, s, _ in rows[:4] if s in ("Violated", "Fail"))
+if n_viol:
+    lines.append(
+        f"{n_viol} of the 4 core identification checks fail. The design does not "
+        "support a causal estimate of the rule's effect on rodent complaints; "
+        "the estimates above describe the data, not the policy."
+    )
+else:
+    lines.append("The core identification checks pass.")
+lines.append("")
+
 out = Path("manuscripts/DIAGNOSTICS_CHECKLIST.md")
-out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join(lines))
 jc.save(
-    {"path": str(out), "n_rows": 10},
+    {"path": str(out), "n_rows": len(rows), "n_core_failures": n_viol},
     "artifacts/diagnostics_checklist_meta.json",
     caption="Diagnostics checklist emitted.",
 )
 print(f"wrote {out}")
 
 # %% [markdown]
-# **Next:** `07_rdd_and_spatial.py` — RDD on CD-density running variable +
-# Moran's I on the treatment effect.
+# **Next:** `07_spatial.py` — spatial pattern of the before/after change.

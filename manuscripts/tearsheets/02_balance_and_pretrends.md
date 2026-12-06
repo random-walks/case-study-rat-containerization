@@ -1,31 +1,31 @@
 # 02 — Balance and parallel trends
 
-> **Tearsheet** for [`notebooks/02_balance_and_pretrends.py`](../../notebooks/02_balance_and_pretrends.py) · [HTML report](../../site/02_balance_and_pretrends.html) · last run `2026-07-15T18:30:34+00:00`
+> **Tearsheet** for [`notebooks/02_balance_and_pretrends.py`](../../notebooks/02_balance_and_pretrends.py) · [HTML report](../../site/02_balance_and_pretrends.html) · last run `2026-12-06T05:33:33+00:00`
 
 Pre-treatment covariate balance (treated vs. control community
 districts) and a parallel-trends visual for the headline monthly
-complaint series. A parallel-trends visual that diverges
-pre-treatment would undermine the identification strategy; a stable
-common slope up to 2023-07-01 is the precondition for the DiD
-headline in notebook 03.
+complaint series up to the 2024-11-12 citywide rule. The never-treated
+group is ten park and airport districts with almost no complaints, so
+the figure also shows both series on a log scale: parallel trends in
+levels between a series near 50 and one near 1.5 is not plausible.
 
-**Pre-treatment balance: treated vs. control monthly rodent-complaint counts (2020-01 → 2023-06)**
+**Pre-treatment balance: treated vs. control monthly rodent-complaint counts (2020-01 → 2024-10)**
 
 | field | value |
 | --- | --- |
-| `group_means` | `[{'group': 'control', 'n_cells': 630, 'mean_complaints': 1.617, 'sd_complaints': 4.022, 'median_complaints': 0.0}, {'group': 'treated', 'n_cells': 2478, 'mean_complaints': 51.1, 'sd_complaints': 36.739, 'median_complaints': 41.0}]` |
-| `welch_t.t_stat` | `65.52` |
+| `group_means` | `[{'group': 'control', 'n_cells': 580, 'mean_complaints': 0.136, 'sd_complaints': 0.459, 'median_complaints': 0.0}, {'group': 'treated', 'n_cells': 3422, 'mean_complaints': 53.631, 'sd_complaints': 38.992, 'median_complaints': 43.0}]` |
+| `welch_t.t_stat` | `80.22` |
 | `welch_t.p_value` | `0` |
-| `welch_t.df_welch_approx` | `3106` |
-| `welch_t.cohens_d` | `1.893` |
-| `welch_t.n_treated_cells` | `2478` |
-| `welch_t.n_control_cells` | `630` |
+| `welch_t.df_welch_approx` | `4000` |
+| `welch_t.cohens_d` | `1.94` |
+| `welch_t.n_treated_cells` | `3422` |
+| `welch_t.n_control_cells` | `580` |
 
 
 ![fig1_pretrends](../../artifacts/figures/figure-1-pretrends.png)
 
 
-**Next:** `03_main_effects.py` — four-estimator DiD on the containerization pilot.
+**Next:** `03_main_effects.py` — four-estimator DiD on the citywide rule.
 
 ---
 

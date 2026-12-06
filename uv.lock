@@ -1,15 +1,15 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version == '3.13.*' and sys_platform == 'win32'",
-    "python_full_version < '3.13' and sys_platform == 'win32'",
     "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
-    "python_full_version < '3.13' and sys_platform == 'emscripten'",
     "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'emscripten'",
     "python_full_version < '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
@@ -139,29 +139,27 @@ css = [
 
 [[package]]
 name = "case-study-rat-containerization"
-version = "1.0.0"
+version = "1.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "factor-factory", extra = ["changepoint", "did", "inequality", "rdd", "scm", "spatial", "stl"] },
+    { name = "factor-factory", extra = ["changepoint", "did", "inequality", "spatial", "stl"] },
     { name = "jellycell", extra = ["server"] },
     { name = "matplotlib" },
     { name = "nyc311", extra = ["dataframes", "spatial", "stats", "tearsheets"] },
     { name = "pandas" },
     { name = "pyarrow" },
-    { name = "rdrobust" },
     { name = "seaborn" },
     { name = "statsmodels" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "factor-factory", extras = ["did", "rdd", "scm", "spatial", "inequality", "changepoint", "stl"], specifier = ">=1.0.2,<2" },
+    { name = "factor-factory", extras = ["did", "spatial", "inequality", "changepoint", "stl"], specifier = ">=1.1.0,<2" },
     { name = "jellycell", extras = ["server"], specifier = ">=1.4.0,<2" },
     { name = "matplotlib", specifier = ">=3.8" },
-    { name = "nyc311", extras = ["stats", "spatial", "dataframes", "tearsheets"], specifier = ">=1.0.2,<2" },
+    { name = "nyc311", extras = ["stats", "spatial", "dataframes", "tearsheets"], specifier = ">=1.0.4,<2" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pyarrow", specifier = ">=18" },
-    { name = "rdrobust" },
     { name = "seaborn", specifier = ">=0.13" },
     { name = "statsmodels", specifier = ">=0.14" },
 ]
@@ -578,7 +576,7 @@ wheels = [
 
 [[package]]
 name = "factor-factory"
-version = "1.0.3"
+version = "1.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "geopandas" },
@@ -593,9 +591,9 @@ dependencies = [
     { name = "seaborn" },
     { name = "shapely" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/74/91/f2a02334ca6c7e02f1d399758451dc9a3d9715494c9c16d4fb7bf9e96774/factor_factory-1.0.3.tar.gz", hash = "sha256:a3e539b2a2da566746e51425dfe5e2fdb4c015937c360b66dee529ba9b079dc1", size = 460200, upload-time = "2026-04-21T16:04:16.154Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ca/6a/d6c7f636baad3b46e189ae9e16d8593b6afe5f8c8af5e4bb356427b44766/factor_factory-1.1.0.tar.gz", hash = "sha256:3e9b13a07170aca211715c0026ffc876ae07c413ecd726c40350838a4ace8c3f", size = 485682, upload-time = "2026-12-06T05:18:44.395Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8b/24/a3272b56d8e17906509d98e933e98a60a5ccf222f4742951c4ad945e3e89/factor_factory-1.0.3-py3-none-any.whl", hash = "sha256:b88827e5c7ba84035ce6f6d70050fd9bb35ea5268a81f48bb58213286e131ccb", size = 195842, upload-time = "2026-04-21T16:04:14.181Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/61/c80ec419d51975bfa5a6e4413d2ee080f34b215dbfd8b75d3fc18b59a17e/factor_factory-1.1.0-py3-none-any.whl", hash = "sha256:7dce4e90270f7a87caf1f8569420d53d857c59b8509215ac29671a921d5597af", size = 209223, upload-time = "2026-12-06T05:18:42.946Z" },
 ]
 
 [package.optional-dependencies]
@@ -613,9 +611,6 @@ inequality = [
 panel-reg = [
     { name = "linearmodels" },
     { name = "pyfixest" },
-]
-rdd = [
-    { name = "rdrobust" },
 ]
 scm = [
     { name = "pysyncon" },
@@ -1508,21 +1503,6 @@ wheels = [
 ]
 
 [[package]]
-name = "mizani"
-version = "0.14.4"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "scipy" },
-    { name = "tzdata", marker = "sys_platform == 'emscripten' or sys_platform == 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a7/02/43fcf763c70e8aa8edc28ac65713daca2c18d3bc2b998af4647966b5bafb/mizani-0.14.4.tar.gz", hash = "sha256:28934d91516d922d7cb0382c82a6c513692abc0174c42a50294ae571520633f9", size = 772490, upload-time = "2026-01-28T14:42:18.108Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/30/b6617c74a8234ff60265373ef730eb6378ccdda74042f51f9ac936191664/mizani-0.14.4-py3-none-any.whl", hash = "sha256:ed72bf249e2a18b5dcc65cd54c7eaa5444b2cb09c7e18aafa2ab6f05f1b78620", size = 133471, upload-time = "2026-01-28T14:42:16.328Z" },
-]
-
-[[package]]
 name = "mpmath"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1720,15 +1700,14 @@ wheels = [
 
 [[package]]
 name = "nyc311"
-version = "1.0.3"
+version = "1.0.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "factor-factory" },
     { name = "nyc-geo-toolkit" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/61/401b3fd18c16e16b51750d2f86fc1f009c9fb67a78a3d03620d322f2a25a/nyc311-1.0.3.tar.gz", hash = "sha256:4e975bede2fbd8c546008ce58b49a57775618a2fb7a956d649ce811c84bae204", size = 14124010, upload-time = "2026-04-21T16:13:15.994Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/89/10/c9753295fb9c4b9f94bde5974832b3078258ef62de86a6dbb538a4c2bec7/nyc311-1.0.3-py3-none-any.whl", hash = "sha256:6d9e7295684e83d27489c86cde3e675efdb3341d688b079298df9f64a898acf4", size = 121449, upload-time = "2026-04-21T16:13:14.279Z" },
+    { url = "https://files.pythonhosted.org/packages/28/0d/4475dd5c294c352853484d90e9114c5bd08af983793e5f5d74f65940f1fc/nyc311-1.0.5-py3-none-any.whl", hash = "sha256:06ed63b3fadae195b90f914103d0d4c4dc5f0d2c2df84a411df0b5de185907f8", size = 122325, upload-time = "2026-12-06T05:25:06.944Z" },
 ]
 
 [package.optional-dependencies]
@@ -1846,7 +1825,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ptyprocess", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "ptyprocess" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
 wheels = [
@@ -1931,53 +1910,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d7/47/e4501f49c178ae1d9f4a75073fda4204f52647993f075a9db4d14930e0c5/platformdirs-4.10.0.tar.gz", hash = "sha256:31e761a6a0ca04faf7353ea759bdba55652be214725111e5aac52dfa29d4bef7", size = 31224, upload-time = "2026-05-28T03:32:53.587Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/81/e6/cd9575ac904136b3cbf7aa7ee819ef86eedb7274e46f230e94ea4342e729/platformdirs-4.10.0-py3-none-any.whl", hash = "sha256:fb516cdb12eb0d857d0cd85a7c57cea4d060bee4578d6cf5a14dfdf8cbf8784a", size = 22743, upload-time = "2026-05-28T03:32:52.175Z" },
-]
-
-[[package]]
-name = "plotnine"
-version = "0.15.3"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.14' and sys_platform == 'emscripten'",
-    "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
-    "python_full_version < '3.13' and sys_platform == 'emscripten'",
-]
-dependencies = [
-    { name = "matplotlib", marker = "sys_platform == 'emscripten'" },
-    { name = "mizani", marker = "sys_platform == 'emscripten'" },
-    { name = "numpy", marker = "sys_platform == 'emscripten'" },
-    { name = "pandas", marker = "sys_platform == 'emscripten'" },
-    { name = "scipy", marker = "sys_platform == 'emscripten'" },
-    { name = "statsmodels", marker = "sys_platform == 'emscripten'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/63/d5/4eeed62b101aa879b87e9bbc9d0650700b5ebd1ffa743902286b039135a2/plotnine-0.15.3.tar.gz", hash = "sha256:2e8130db4673e0daccb1fd1dfc9f2a6cd2e7843b14f861f4ab861dde1639045f", size = 6788365, upload-time = "2026-01-28T16:35:34.708Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/79/eb59d10e13b151a514a8af3b1dcefb5e998b6c8c26bf0cf82d2b98f02c23/plotnine-0.15.3-py3-none-any.whl", hash = "sha256:39fd2ab8b6465275c8a283ce20d4b743dd865e94c74ae7d7d6f21a7eb31f62c1", size = 1332831, upload-time = "2026-01-28T16:35:32.241Z" },
-]
-
-[[package]]
-name = "plotnine"
-version = "0.15.7"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.14' and sys_platform == 'win32'",
-    "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.13.*' and sys_platform == 'win32'",
-    "python_full_version < '3.13' and sys_platform == 'win32'",
-    "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "matplotlib", marker = "sys_platform != 'emscripten'" },
-    { name = "mizani", marker = "sys_platform != 'emscripten'" },
-    { name = "numpy", marker = "sys_platform != 'emscripten'" },
-    { name = "pandas", marker = "sys_platform != 'emscripten'" },
-    { name = "scipy", marker = "sys_platform != 'emscripten'" },
-    { name = "statsmodels", marker = "sys_platform != 'emscripten'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/70/f4/c06a16b4ec540ff6af22e32144704f7e86dee18cd56eef14d66f9615cbf2/plotnine-0.15.7.tar.gz", hash = "sha256:6e578bdd93c7ba12ce495dcdeaf8651f8e4ccdceb0c85b94c8195566d709c2a0", size = 6855478, upload-time = "2026-06-13T10:47:14.277Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/09/61/80caca29adae4ff3430f6bf8acaef1979ebde02e70b61f47a928f4585ca1/plotnine-0.15.7-py3-none-any.whl", hash = "sha256:5226f0d3bae405bfa0797d213177ee3ac634b687fca352cffc313ca0b21aa1a2", size = 1573199, upload-time = "2026-06-13T10:47:12.373Z" },
 ]
 
 [[package]]
@@ -2594,23 +2526,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/8f/f2/8f706083c6c163054d12c7ed6d5ac4e4ed02252b761288d74e6158871b34/rasterio-1.5.0-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:b9fd87a0b63ab5c6267dfb0bc96f54fdf49d000651b9ee85ed37798141cff046", size = 37714599, upload-time = "2026-01-05T16:06:38.818Z" },
     { url = "https://files.pythonhosted.org/packages/a6/d5/bbca726d5fea5864f7e4bcf3ee893095369e93ad51120495e8c40e2aa1a0/rasterio-1.5.0-cp314-cp314t-win_amd64.whl", hash = "sha256:f459db8953ba30ca04fcef2b5e1260eeeff0eae8158bd9c3d6adbe56289765cc", size = 31233931, upload-time = "2026-01-05T16:06:42.208Z" },
     { url = "https://files.pythonhosted.org/packages/6e/d1/8b017856e63ccaff3cbd0e82490dbb01363a42f3a462a41b1d8a391e1443/rasterio-1.5.0-cp314-cp314t-win_arm64.whl", hash = "sha256:f4b9c2c3b5f10469eb9588f105086e68f0279e62cc9095c4edd245e3f9b88c8a", size = 29418321, upload-time = "2026-01-05T16:06:44.758Z" },
-]
-
-[[package]]
-name = "rdrobust"
-version = "2.0.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "matplotlib" },
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "plotnine", version = "0.15.3", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'emscripten'" },
-    { name = "plotnine", version = "0.15.7", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'emscripten'" },
-    { name = "scipy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/c1/b90b40d15a5d345b36acbeb5144d1318270f3cf468a7e9e805355cef4053/rdrobust-2.0.0.tar.gz", hash = "sha256:649c59040b6c5a9c0dc49040cd6d064150cdd264cea1c7697cb1148591cc3be3", size = 96862, upload-time = "2026-05-15T11:40:25.514Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/89/d4/427b04fadb494feee692d18bc8ef0571eda3577feccb8a0a46e85fd710ce/rdrobust-2.0.0-py3-none-any.whl", hash = "sha256:0d2cf08d35ec301da2159b2bf5f9ca4ebf0e7875cc3a2b3bb5f39179a5578f02", size = 95304, upload-time = "2026-05-15T11:40:23.771Z" },
 ]
 
 [[package]]

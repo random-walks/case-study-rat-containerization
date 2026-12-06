@@ -1,49 +1,35 @@
-# 08 — Extended robustness
+# 08 — Multiple testing
 
-> **Tearsheet** for [`notebooks/08_extended_robustness.py`](../../notebooks/08_extended_robustness.py) · [HTML report](../../site/08_extended_robustness.html) · last run `2026-07-15T18:33:29+00:00`
+> **Tearsheet** for [`notebooks/08_extended_robustness.py`](../../notebooks/08_extended_robustness.py) · [HTML report](../../site/08_extended_robustness.html) · last run `2026-12-06T05:32:01+00:00`
 
-Two probes:
-1. **Minimum detectable effect (MDE)** at α = .05, power = .80 for the
-   headline specification — without this number, "significant / not
-   significant" is uninformative.
-2. **Benjamini-Hochberg correction** across the full set of
-   p-values we report (four DiD estimators × four robustness probes
-   + RDD + Moran's I). Reports whether any claim survives at the
-   5% FDR.
+Benjamini-Hochberg across the effect tests the paper reports: the four
+estimators on the main, post-COVID and phase-in samples, the two
+functional-form checks, and Moran's *I*. Placebo tests are left out of
+the family: a placebo is a test we want to fail to reject, so counting
+its rejections as "discoveries" would make the evidence look stronger.
+They are listed separately with their raw *p*-values.
 
-**Minimum detectable effect (MDE) at α = .05, power = .80.**
+An earlier version also reported a minimum detectable effect and a
+power curve. Both were dropped: power is not informative for an
+estimate whose identifying assumption fails, and the calculation
+treated the 10 near-zero control districts as if they were a
+comparable sample.
 
-| field | value |
-| --- | --- |
-| `within_residual_sd` | `17.71` |
-| `n_treated_units` | `59` |
-| `n_control_units` | `15` |
-| `alpha` | `0.05` |
-| `power` | `0.8` |
-| `mde_cohens_d` | `0.8101` |
-| `mde_natural_units` | `14.35` |
-| `observed_att_bjs` | `-11.93` |
-| `observed_abs_att_bjs` | `11.93` |
-| `observed_exceeds_mde` | `false` |
-| `interpretation` | At α = .05 and 80% power, the smallest detectable ATT is 14.35 complaints per… |
-
-
-**Benjamini-Hochberg correction across the full reported test set.**
+**Benjamini-Hochberg correction across reported effect tests (placebos excluded).**
 
 | field | value |
 | --- | --- |
 | `method` | benjamini_hochberg_fdr |
 | `alpha` | `0.05` |
-| `n_tests` | `13` |
-| `results` | `[13 items]` |
-| `n_surviving_bh` | `10` |
+| `n_tests` | `15` |
+| `results` | `[15 items]` |
+| `n_surviving_bh` | `7` |
+| `placebo_tests_excluded` | `[{'test': 'placebo_twfe', 'raw_p': 0.019305107490558804}, {'test': 'placebo_cs', 'raw_p': 6.3205878308991714e-09}, {'test': 'placebo_sa', 'raw_p': 6.3205878308991714e-09}, {'test': 'placebo_bjs', 'raw_p': 0.019369641436167706}]` |
+| `note` | Surviving BH says the p-value is small, not that the estimate is causal. The … |
 
 
-![fig5_power_curve](../../artifacts/figures/figure-5-power-curve.png)
-
-
-**Next:** `09_paper_figures.py` — consolidate figures; `10_paper_tables.py`
-— consolidate tables.
+**Next:** `09_paper_figures.py` — figure index; `10_paper_tables.py` —
+paper tables.
 
 ---
 

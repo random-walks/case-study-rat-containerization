@@ -1,204 +1,71 @@
-# Appendix C — HonestDiD mathematical details
+# Appendix C — Sensitivity bounds
 
-Formal statements of the two Rambachan-Roth-style bound families
-reported in §4.6, plus implementation notes.
+The event-study leads reject parallel trends (*F*(23, 68) = 10.35,
+*p* < .001). Rambachan and Roth (2023) bound a difference-in-differences
+estimate when post-treatment deviations from parallel trends are
+restricted relative to pre-treatment deviations. This appendix
+describes the simplified version computed in
+`notebooks/11_honestdid_sensitivity.py` and why it does not rescue the
+design. It is not the `HonestDiD` package.
 
-## C.1 Setting
+## C.1 Inputs
 
-Let $\delta_t$ denote the event-study coefficient at relative time
-$t$, with $\delta_{-1} = 0$ by convention (the reference period).
-Under no bias from pre-treatment trends, $\delta_t = 0$ for all
-$t < 0$ and $\delta_t = \tau_t$ for $t \ge 0$, where $\tau_t$ is
-the dynamic ATT at lag $t$. The pooled post-period ATT is
+From the TWFE event study (notebook 04), relative to November 2024
+(event time −1):
 
-$$
-\tau = \frac{1}{T_\text{post}} \sum_{t=0}^{T_\text{post}-1} \tau_t
-$$
+- 23 pre-period coefficients $\hat\delta_k$, $k = -24, \dots, -2$;
+  the largest in absolute value is $D_\text{pre} = 25.98$;
+- 19 post-period coefficients, whose mean is
+  $\hat\tau = -10.44$.
 
-In practice, $\hat\delta_t$ for $t < 0$ is not identically zero;
-the pre-period event-study coefficients $\{\hat\delta_t\}_{t<0}$
-carry the empirical signature of the parallel-trends violation.
-The [Rambachan & Roth (2023)](../../MANUSCRIPT.md#ref-rambachan2023)
-framework expresses the *bias* in the pooled post-period ATT as a
-function of the (unobservable) counterfactual trend $\delta_t^{CF}$
-at post-period lags, and bounds the bias under a restriction on
-how much $\delta_t^{CF}$ can deviate from the extrapolated
-pre-trend.
+## C.2 Relative magnitudes, RM($\bar M$)
 
-The identified set for $\tau$ under restriction $R$ is
+Assume the post-period bias is at most $\bar M \cdot D_\text{pre}$.
+The identified set for the pooled effect is
 
 $$
-\mathcal{I}(R) = \left\{ \hat\tau - B(R) : B(R) \text{ consistent with } R \right\}
+\left[\hat\tau - \bar M D_\text{pre},\; \hat\tau + \bar M D_\text{pre}\right].
 $$
 
-where $B(R)$ is the bias under $R$ and $\hat\tau$ is the observed
-pooled post-period coefficient.
+It reaches zero at $\bar M = |\hat\tau| / D_\text{pre} = 0.40$. If
+post-period bias can be as large as 40% of the largest pre-period
+deviation, the data are consistent with no effect. Rambachan and Roth
+suggest $\bar M = 1$ as a natural benchmark; the set at $\bar M = 1$
+is $[-36.4, 15.5]$.
 
-## C.2 Relative-magnitudes (RM-$\bar M$)
+## C.3 Linear trend, LT($\bar M$)
 
-**Restriction.** Define $D_\text{pre} = \max_{t<0} |\hat\delta_t|$.
-The RM-$\bar M$ restriction asserts
+Fit an OLS line to the pre-period coefficients (slope 0.68 per month,
+$R^2 = 0.17$), extrapolate it over the 19 post-period months, subtract
+the mean extrapolated bias (22.10), and allow
+$\bar M \cdot \max|\hat e_\text{pre}|$ on top, where
+$\max|\hat e_\text{pre}| = 20.08$ is the largest pre-period residual.
+The adjusted estimate is −32.54 and the set reaches zero at
+$\bar M = 1.62$.
 
-$$
-|\delta_t^{CF}| \le \bar M \cdot D_\text{pre} \quad \forall\, t \ge 0
-$$
+This result should not be read as evidence of a larger effect. The
+line explains 17% of the variation in the pre-period coefficients,
+which follow the seasonal cycle (averaged by calendar month, from
+about −11 in December to about +21 in July and August). Extrapolating
+an upward line through seasonal swings produces a large "trend
+correction" that has no clear meaning.
 
-— the counterfactual post-period deviation is bounded by a
-multiple of the largest observed pre-period deviation. At $\bar M
-= 0$, the restriction is "parallel trends hold" (vanilla DiD); at
-$\bar M = 1$, "post-period deviations are no larger than the
-biggest pre-period deviation"; as $\bar M \to \infty$, the
-restriction imposes nothing and the identified set is the real
-line.
+## C.4 Limits of this implementation
 
-**Bound.** Under RM-$\bar M$, the bias is
+1. **No sampling uncertainty.** The bands are identified sets under
+   each restriction, not confidence intervals. The Rambachan-Roth
+   construction combines both; this one does not.
+2. **Pooled, not per-period.** Bounds apply to the mean post-period
+   coefficient, not to each event-time coefficient.
+3. **Simplified restrictions.** RM uses the single largest pre-period
+   coefficient rather than the largest consecutive change, and LT is a
+   simpler relative of the smoothness restriction.
+4. **The underlying problem is the controls.** With 10 near-empty
+   control districts, the event-study coefficients mostly describe the
+   treated districts' own seasonal path. Bounding deviations from
+   parallel trends assumes the comparison is meaningful to begin with.
 
-$$
-B(\bar M) = \frac{1}{T_\text{post}} \sum_{t=0}^{T_\text{post}-1} \delta_t^{CF} \in [-\bar M D_\text{pre}, \bar M D_\text{pre}]
-$$
+## Reference
 
-so the identified set is
-
-$$
-\mathcal{I}(\bar M) = [\hat\tau - \bar M D_\text{pre},\, \hat\tau + \bar M D_\text{pre}]
-$$
-
-This is a symmetric interval centered on the observed pooled ATT
-with half-width $\bar M D_\text{pre}$.
-
-**Breakdown point.** The smallest $\bar M$ such that
-$\mathcal{I}(\bar M)$ includes zero:
-
-$$
-\bar M^* = \frac{|\hat\tau|}{D_\text{pre}}
-$$
-
-In our panel (per-unit event-study spec), $\hat\tau = -1.77$,
-$D_\text{pre} = 19.45$, so $\bar M^* = 0.091$. Reported as
-"breakdown at $\bar M = 0.5$" in the paper because we only sweep
-the grid $\{0, 0.5, 1.0, 1.5, 2.0\}$.
-
-## C.3 Linear-trend extrapolation (LT-$\bar M$)
-
-The RM family is coarse: it bounds deviation in levels, not
-deviation from a clear trend signal. When the pre-period
-coefficients visibly trend (as ours do, with a fitted slope of
-$+0.49$ complaints per month), the relevant "counterfactual trend"
-is the *continuation* of that linear trend, not the absolute level.
-
-**Setup.** Fit an OLS line to the pre-period coefficients:
-
-$$
-\hat\delta_t = \hat a + \hat b \cdot t + \hat e_t \quad \text{for } t < 0
-$$
-
-The extrapolated counterfactual trend at post-period lag $t \ge 0$
-is $\hat a + \hat b \cdot t$. Define the **maximum absolute
-pre-period residual** as
-
-$$
-R_\text{pre} = \max_{t < 0} |\hat e_t|
-$$
-
-**Restriction.** The LT-$\bar M$ restriction asserts
-
-$$
-|\delta_t^{CF} - (\hat a + \hat b t)| \le \bar M R_\text{pre} \quad \forall\, t \ge 0
-$$
-
-— the counterfactual deviation from the extrapolated linear trend
-is bounded by a multiple of the largest pre-period residual. At
-$\bar M = 0$, we assume the linear extrapolation holds exactly; at
-$\bar M = 1$, we allow deviations up to the largest residual.
-
-**Bound.** Under LT-$\bar M$, the trend-adjusted ATT is
-
-$$
-\tau_\text{adj}(\bar M) = \hat\tau - \overline{(\hat a + \hat b t)}_{t \ge 0}
-$$
-
-where the second term is the mean of the extrapolated linear trend
-over the post-period. The identified set is
-
-$$
-\mathcal{I}(\bar M) = [\tau_\text{adj} - \bar M R_\text{pre},\, \tau_\text{adj} + \bar M R_\text{pre}]
-$$
-
-— a symmetric interval centered on the trend-adjusted ATT with
-half-width $\bar M R_\text{pre}$.
-
-**Breakdown point.**
-
-$$
-\bar M^* = \frac{|\tau_\text{adj}|}{R_\text{pre}}
-$$
-
-In our panel, $\tau_\text{adj} = -22.12$, $R_\text{pre} = 8.00$,
-so $\bar M^* = 2.77$. Reported as "breakdown beyond $\bar M = 2.0$"
-because the sweep grid tops out at $2.0$.
-
-## C.4 Why we report LT alongside RM
-
-When the pre-period is *stationary around zero with bounded
-jitter*, RM is the natural restriction family — there is no trend
-to extrapolate, just noise. When the pre-period visibly *trends*,
-RM is overly conservative because it bounds deviation in levels
-(which grow with time under a linear trend) rather than deviation
-from the trend's extrapolation. Our pre-period is the second case,
-so LT is the more informative restriction family.
-
-The LT family is not the original Rambachan-Roth smoothness (SD)
-restriction — SD bounds the second difference of the
-counterfactual trend, which grows the identified-set half-width
-quadratically in the post-period horizon and quickly becomes
-uninformative for long post-windows. LT is a simpler cousin that
-keeps the half-width constant by construction and is more
-interpretable for a 19-month post-window.
-
-## C.5 Interpretation for a non-econometrician
-
-The LT-$\bar M$ restriction says: "imagine the pre-period trend
-kept going — what post-period deviation from that smooth
-extrapolation can you tolerate before the estimate becomes zero?"
-At $\bar M = 2$ we're asking "can we tolerate a deviation twice as
-large as the biggest pre-period jitter?" The answer is yes — the
-identified set is still entirely negative.
-
-This is the concrete operational content of "the HonestDiD bounds
-say the parallel-trends rejection is not fatal." The pre-period
-trend was doing something — but whatever the counterfactual
-post-period trend was, within a reasonable bound on deviation
-from its linear extrapolation, the treatment effect is robustly
-negative.
-
-## C.6 Caveats and limitations of this implementation
-
-1. **Single-number summary of the pooled post-period ATT.** We
-   report bounds on the pooled ATT rather than on individual
-   post-period event-study coefficients. The original
-   Rambachan-Roth construction is lag-by-lag; pooled bounds are a
-   summary.
-2. **Linear extrapolation assumption.** LT assumes the pre-period
-   trend is well-approximated by OLS. In our panel the fit is
-   good (R² ≈ 0.6 for the linear OLS on 23 pre-period points),
-   but a non-linear pre-trend would require a more flexible fit.
-3. **No confidence-interval coverage.** The bounds are
-   *identified sets*, not confidence intervals. Combining
-   statistical uncertainty (the event-study SEs) with
-   identification uncertainty (the $\bar M$ sensitivity) requires
-   the Rambachan-Roth conditional-coverage construction, which
-   we have not implemented in the Python port. A follow-up
-   revision will either add this or swap in the R
-   [HonestDiD](https://github.com/asheshrambachan/HonestDiD)
-   package through an `rpy2` bridge.
-4. **Bounds on pooled ATT, not on per-cohort ATT.** The per-cohort
-   decomposition in §4.4 is NOT subjected to the HonestDiD
-   analysis directly; it uses the standard TWFE confidence
-   intervals. An extension would apply HonestDiD to each cohort's
-   own event study separately.
-
-The implementation lives in
-[`notebooks/11_honestdid_sensitivity.py`](https://github.com/random-walks/case-study-rat-containerization/blob/main/notebooks/11_honestdid_sensitivity.py)
-and consumes the event-study CSV from `notebooks/04_diagnostics.py`.
-Regeneration is deterministic (same CSV → same bounds) and takes
-under a second on the cached artifacts.
+Rambachan, A., & Roth, J. (2023). A more credible approach to parallel
+trends. *Review of Economic Studies*, 90(5), 2555–2591.

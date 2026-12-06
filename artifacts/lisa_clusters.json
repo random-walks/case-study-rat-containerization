@@ -1,14 +1,83 @@
 {
-  "cluster_counts_all": {
-    "ns": 70,
-    "LH": 2,
-    "HL": 2
+  "n_units": 59,
+  "cluster_counts_unadjusted_p05": {
+    "ns": 49,
+    "LL": 7,
+    "HL": 3
   },
-  "cluster_counts_treated": {
-    "ns": 55,
-    "LH": 2,
-    "HL": 2
+  "cluster_counts_bh_q05": {
+    "ns": 59
   },
-  "n_units": 74,
-  "n_treated": 59
+  "units_unadjusted": [
+    {
+      "unit_id": "BROOKLYN 01",
+      "cluster": "LL",
+      "change": -42.9879,
+      "p_perm": 0.0099,
+      "q_bh": 0.1168
+    },
+    {
+      "unit_id": "BROOKLYN 02",
+      "cluster": "LL",
+      "change": -25.7328,
+      "p_perm": 0.0056,
+      "q_bh": 0.0826
+    },
+    {
+      "unit_id": "BROOKLYN 03",
+      "cluster": "LL",
+      "change": -37.6983,
+      "p_perm": 0.0052,
+      "q_bh": 0.0826
+    },
+    {
+      "unit_id": "BROOKLYN 04",
+      "cluster": "LL",
+      "change": -44.3431,
+      "p_perm": 0.0395,
+      "q_bh": 0.2589
+    },
+    {
+      "unit_id": "BROOKLYN 06",
+      "cluster": "LL",
+      "change": -21.8103,
+      "p_perm": 0.0239,
+      "q_bh": 0.1763
+    },
+    {
+      "unit_id": "BROOKLYN 09",
+      "cluster": "HL",
+      "change": -7.6793,
+      "p_perm": 0.0237,
+      "q_bh": 0.1763
+    },
+    {
+      "unit_id": "BROOKLYN 16",
+      "cluster": "HL",
+      "change": -3.6759,
+      "p_perm": 0.0016,
+      "q_bh": 0.0826
+    },
+    {
+      "unit_id": "MANHATTAN 01",
+      "cluster": "HL",
+      "change": -6.531,
+      "p_perm": 0.013,
+      "q_bh": 0.1278
+    },
+    {
+      "unit_id": "MANHATTAN 03",
+      "cluster": "LL",
+      "change": -13.5776,
+      "p_perm": 0.0474,
+      "q_bh": 0.2797
+    },
+    {
+      "unit_id": "QUEENS 05",
+      "cluster": "LL",
+      "change": -18.8655,
+      "p_perm": 0.0045,
+      "q_bh": 0.0826
+    }
+  ]
 }
