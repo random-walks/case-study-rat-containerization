@@ -1,4 +1,5 @@
 {
   "path": "manuscripts/DIAGNOSTICS_CHECKLIST.md",
-  "n_rows": 10
+  "n_rows": 9,
+  "n_core_failures": 4
 }

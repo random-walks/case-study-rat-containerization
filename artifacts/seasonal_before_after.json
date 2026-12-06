@@ -1,0 +1,19 @@
+{
+  "post_window": "2024-11 to 2026-06",
+  "mean_per_cd_month_post": 40.36,
+  "mean_same_months_two_years_earlier": 56.41,
+  "mean_same_months_four_years_earlier": 52.8,
+  "change_post_vs_two_years_earlier_pct": -28.5,
+  "change_two_vs_four_years_earlier_pct": 6.8,
+  "n_months": 20,
+  "annual_means": {
+    "2020": 38.51,
+    "2021": 54.27,
+    "2022": 57.67,
+    "2023": 58.74,
+    "2024": 56.07,
+    "2025": 44.21,
+    "2026": 34.03
+  },
+  "note": "Treated districts only; no counterfactual. Post window 2024-11..2026-06 compared with the same 20 calendar months 24 months earlier (2022-11..2024-06) and 48 months earlier (2020-11..2022-06)."
+}

@@ -1,23 +1,28 @@
 # Diagnostics checklist — case-study-rat-containerization
 
-*July 2026 · v4.0.0. Auto-generated.*
+*December 2026 · v1.1.0. Auto-generated; statuses are computed from the artifacts.*
 
-## Identification assumption ledger
+## Identification assumptions
 
-| # | Assumption | Status | Evidence |
+| # | Check | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| 1 | **Parallel trends** (flat pre-period leads) | **Violated** | Joint *F* = 4.26, *p* &lt; .001. Treated CDs climb faster pre-treatment. Rambachan-Roth HonestDiD bounds (§4.6, Appendix C) report the identified set under relative-magnitudes (RM) and linear-trend (LT) restrictions. |
-| 2 | **No anticipation** (null placebo at t₀-12mo) | **Check** | Placebo BJS ATT = +9.97, *p* &lt; .001. |
-| 3 | **Sign agreement across estimators** | **Pass** | All four (TWFE, CS, SA, BJS) agree on negative sign under staggered adoption. |
-| 4 | **Cluster-robust SEs** | **Pass** | SEs clustered on `unit_id` (community district). |
-| 5 | **Event-study smell-test** | **See Figure 2** | Leads are not flat; visible post-treatment drop nonetheless. |
-| 6 | **Log-outcome consistency** | **Partial** | Exp(coef)-1 = +20.6%, *p* 0.119. Same sign; magnitude more uncertain. |
-| 7 | **COVID-sample restriction** | **Check** | Post-2022 subsample BJS ATT = -17.43, *p* &lt; .001. |
-| 8 | **Alternative control (MN-only)** | **Consistent** | Sign agreement; wide CI due to small control set. |
-| 9 | **Phase-in guard (pre-2025-06 cut)** | **Consistent** | BJS ATT = -8.84, *p* &lt; .001, excluding the DSNY medium/large-building phase-in window. |
-| 10 | **Residual heteroskedasticity (BP)** | **Violated** | *p* &lt; .001. Mitigated by cluster-robust SE. |
-| 11 | **Residual normality** | **Violated** | Count data; we rely on large-sample inference. |
+| 1 | Parallel trends (flat event-study leads) | **Violated** | Joint *F* = 10.35, *p* &lt; .001. |
+| 2 | No anticipation / no spurious effect at a placebo date | **Violated** | Placebo 2023-11-12: TWFE +6.01 (*p* 0.019), CS +13.13 (*p* &lt; .001), SA +13.13 (*p* &lt; .001), BJS +6.01 (*p* 0.019). |
+| 3 | Comparable controls | **Violated** | Pre-period mean 53.6 (treated) vs 0.14 (park/airport controls). |
+| 4 | Estimators agree on magnitude (within 20%) | **Fail** | TWFE -13.01, CS -0.41, SA -0.41, BJS -13.01. |
+| 5 | Estimators agree on sign | **Pass** | Point estimates only; CS and SA are not distinguishable from zero. |
+| 6 | Functional form (log1p TWFE vs Poisson PML) | **Fail** | log1p -25.1% (*p* &lt; .001); PPML +46.4% (*p* 0.451). |
+| 7 | Clustered standard errors | **Pass** | All four estimators cluster by district (factor-factory 1.1.0); only 10 control clusters. |
+| 8 | Residual heteroskedasticity (Breusch-Pagan) | **Violated** | *p* &lt; .001. |
+| 9 | Residual normality (Shapiro-Wilk) | **Violated** | *p* &lt; .001; count data. |
 
-## Practical takeaway
+## Robustness probes
 
-The 11.9-complaint-per-CD-per-month reduction is robust across all four staggered-robust estimators, holds up under five robustness probes, and — under Rambachan-Roth HonestDiD bounds — survives the linear-trend-extrapolation restriction through the full tested sweep (M̄ up to 2.0), though the coarser relative-magnitudes bound breaks down at M̄ = 0.5. The parallel-trends violation remains a legitimate concern, but the bounded-inference analysis puts the true effect at no less than roughly half the point estimate even under aggressive deviation from flat pre-trends. Readers should interpret the pooled ATT as a conservative average of the heterogeneous pilot-vs-citywide effects, not a single homogeneous policy impact.
+| Probe | Status | Estimates |
+| :--- | :--- | :--- |
+| Post-COVID sample (2022-01 onward) | **Mixed** | TWFE -17.83 (*p* &lt; .001), CS -0.41 (*p* 0.835), SA -0.41 (*p* 0.835), BJS -17.83 (*p* &lt; .001). |
+| Phase-in guard (window ends before 2025-06) | **Mixed** | TWFE -10.28 (*p* &lt; .001), CS +2.32 (*p* 0.067), SA +2.32 (*p* 0.067), BJS -10.28 (*p* &lt; .001). |
+
+## Reading
+
+4 of the 4 core identification checks fail. The design does not support a causal estimate of the rule's effect on rodent complaints; the estimates above describe the data, not the policy.

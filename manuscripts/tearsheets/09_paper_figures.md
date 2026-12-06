@@ -1,13 +1,10 @@
 # 09 — Paper figures (consolidated)
 
-> **Tearsheet** for [`notebooks/09_paper_figures.py`](../../notebooks/09_paper_figures.py) · [HTML report](../../site/09_paper_figures.html) · last run `2026-07-15T19:12:36+00:00`
+> **Tearsheet** for [`notebooks/09_paper_figures.py`](../../notebooks/09_paper_figures.py) · [HTML report](../../site/09_paper_figures.html) · last run `2026-12-06T05:32:03+00:00`
 
-Re-renders the five paper figures (F1–F5) from §02, §04, §07, §08
-plus an additional Figure 6 (treatment-group attribution heatmap) so
-the manuscript can reference canonical filenames under
-`artifacts/figures/`. Figures F1–F5 were rendered in their
-originating notebooks; this notebook is the **pointer index** used
-by MANUSCRIPT.md.
+Pointer index of the paper figures under `artifacts/figures/` (each is
+rendered in its originating notebook), plus Figure 6: the per-borough
+before/after change for treated and never-treated districts.
 
 ![fig6_att_by_borough](../../artifacts/figures/figure-6-att-by-borough.png)
 

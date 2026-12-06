@@ -8,10 +8,10 @@
 #
 # Pre-treatment covariate balance (treated vs. control community
 # districts) and a parallel-trends visual for the headline monthly
-# complaint series. A parallel-trends visual that diverges
-# pre-treatment would undermine the identification strategy; a stable
-# common slope up to 2023-07-01 is the precondition for the DiD
-# headline in notebook 03.
+# complaint series up to the 2024-11-12 citywide rule. The never-treated
+# group is ten park and airport districts with almost no complaints, so
+# the figure also shows both series on a log scale: parallel trends in
+# levels between a series near 50 and one near 1.5 is not plausible.
 
 # %% tags=["jc.step", "name=group_means"]
 import json
@@ -27,7 +27,7 @@ panel_df = panel_df.reset_index()
 # Pull treated-unit list from the hand-curated event file.
 events = json.loads(Path("data/rat_mitigation_events_2023.json").read_text())
 TREATED = sorted({e["unit"] for e in events["events"]})
-TREATMENT_DATE = pd.Timestamp("2023-07-01")
+TREATMENT_DATE = pd.Timestamp("2024-11-01")  # first treated month: 2024-11 (rule effective 2024-11-12)
 
 panel_df["period"] = pd.to_datetime(panel_df["period"].astype(str))
 panel_df["treated_unit"] = panel_df["unit_id"].isin(TREATED).astype(int)
@@ -71,7 +71,7 @@ balance = {
     },
 }
 jc.save(balance, "artifacts/balance_pretreatment.json",
-        caption="Pre-treatment balance: treated vs. control monthly rodent-complaint counts (2020-01 → 2023-06)")
+        caption="Pre-treatment balance: treated vs. control monthly rodent-complaint counts (2020-01 → 2024-10)")
 
 # %% tags=["jc.table", "name=balance_table"]
 import jellycell.api as jc
@@ -100,7 +100,7 @@ summary_rows = [
 out = pd.DataFrame(summary_rows)
 out = out.astype(str)  # #13 workaround
 jc.table(out, name="balance_table",
-         caption="Pre-treatment monthly complaint counts, treated vs. control CDs (2020-01 → 2023-06).")
+         caption="Pre-treatment monthly complaint counts, treated vs. control CDs (2020-01 → 2024-10).")
 
 # %% tags=["jc.step", "name=pretrends_series"]
 import json
@@ -144,27 +144,28 @@ monthly = (
     .mean().unstack(level=0)
 )
 
-# Groups, cohort dates, and the window all derive from the data — never
-# hard-code them (the pilot-era version of this cell shipped a stale
-# "Control (65 CDs)" legend long after the staggered design landed).
+# Groups, treatment date and window derive from the data.
 n_control = panel_df.loc[panel_df["treated_unit"] == 0, "unit_id"].nunique()
 n_treated = panel_df.loc[panel_df["treated_unit"] == 1, "unit_id"].nunique()
 cohort_dates = sorted({(e["kind"], e["event_date"]) for e in events["events"]},
                       key=lambda kd: kd[1])
 
-fig, ax = plt.subplots(figsize=(9, 5))
-ax.plot(monthly.index, monthly[0],
-        label=f"Never-treated ({n_control} irregular CDs)", color="#444", linewidth=1.5)
-ax.plot(monthly.index, monthly[1],
-        label=f"Treated ({n_treated} CDs, pilot + citywide)", color="#c84", linewidth=1.8)
-for (kind, date), style in zip(cohort_dates, ["--", ":"]):
-    ax.axvline(pd.Timestamp(date), color="red", linestyle=style, alpha=0.8,
-               label=f"{kind.replace('_', ' ').title()} ({date})")
+fig, (ax, axl) = plt.subplots(2, 1, figsize=(9, 8), sharex=True)
 window = f"{monthly.index.min():%Y-%m} through {monthly.index.max():%Y-%m}"
-ax.set_xlabel("Month")
-ax.set_ylabel("Mean Rodent complaints per CD")
-ax.set_title(f"Figure 1. Mean monthly rodent-complaint volume by group, {window}")
+for a in (ax, axl):
+    a.plot(monthly.index, monthly[0],
+           label=f"Never-treated ({n_control} park/airport CDs)", color="#444", linewidth=1.5)
+    a.plot(monthly.index, monthly[1],
+           label=f"Treated ({n_treated} CDs, citywide rule)", color="#c84", linewidth=1.8)
+    for (kind, date) in cohort_dates:
+        a.axvline(pd.Timestamp(date), color="red", linestyle="--", alpha=0.8,
+                  label=f"Residential rule ({date})" if a is ax else None)
+ax.set_ylabel("Mean complaints per CD")
+ax.set_title(f"Figure 1. Mean monthly rodent complaints by group, {window}")
 ax.legend(loc="upper left", frameon=False)
+axl.set_yscale("log")
+axl.set_ylabel("Same, log scale")
+axl.set_xlabel("Month")
 fig.tight_layout()
 Path("artifacts/figures").mkdir(parents=True, exist_ok=True)
 fig.savefig("artifacts/figures/figure-1-pretrends.png", dpi=150)
@@ -174,4 +175,4 @@ from IPython.display import Image
 Image("artifacts/figures/figure-1-pretrends.png")
 
 # %% [markdown]
-# **Next:** `03_main_effects.py` — four-estimator DiD on the containerization pilot.
+# **Next:** `03_main_effects.py` — four-estimator DiD on the citywide rule.

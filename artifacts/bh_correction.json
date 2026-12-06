@@ -1,25 +1,25 @@
 {
   "method": "benjamini_hochberg_fdr",
   "alpha": 0.05,
-  "n_tests": 13,
+  "n_tests": 15,
   "results": [
     {
       "test": "main_twfe",
-      "raw_p": 5.841260586336716e-09,
-      "bh_p": 1.265606460372955e-08,
+      "raw_p": 0.0,
+      "bh_p": 0.0,
       "reject_at_bh_05": true
     },
     {
       "test": "main_cs",
-      "raw_p": 0.031555667366164775,
-      "bh_p": 0.041022367576014206,
-      "reject_at_bh_05": true
+      "raw_p": 0.8333552258212862,
+      "bh_p": 0.8348019874474246,
+      "reject_at_bh_05": false
     },
     {
       "test": "main_sa",
-      "raw_p": 3.5222936607404165e-06,
-      "bh_p": 5.087757509958379e-06,
-      "reject_at_bh_05": true
+      "raw_p": 0.8333552258212862,
+      "bh_p": 0.8348019874474246,
+      "reject_at_bh_05": false
     },
     {
       "test": "main_bjs",
@@ -28,33 +28,21 @@
       "reject_at_bh_05": true
     },
     {
-      "test": "placebo_twfe",
-      "raw_p": 4.677175713396764e-08,
-      "bh_p": 8.686183467736848e-08,
-      "reject_at_bh_05": true
-    },
-    {
-      "test": "placebo_cs",
-      "raw_p": 6.993117196429921e-11,
-      "bh_p": 1.8182104710717794e-10,
-      "reject_at_bh_05": true
-    },
-    {
-      "test": "placebo_sa",
-      "raw_p": 1.077165796559143e-07,
-      "bh_p": 1.7503944194086074e-07,
-      "reject_at_bh_05": true
-    },
-    {
-      "test": "placebo_bjs",
+      "test": "post_covid_twfe",
       "raw_p": 0.0,
       "bh_p": 0.0,
       "reject_at_bh_05": true
     },
     {
-      "test": "log_outcome",
-      "raw_p": 0.11934301116956912,
-      "bh_p": 0.14104174047312715,
+      "test": "post_covid_cs",
+      "raw_p": 0.8348019874474246,
+      "bh_p": 0.8348019874474246,
+      "reject_at_bh_05": false
+    },
+    {
+      "test": "post_covid_sa",
+      "raw_p": 0.8348019874474246,
+      "bh_p": 0.8348019874474246,
       "reject_at_bh_05": false
     },
     {
@@ -64,23 +52,66 @@
       "reject_at_bh_05": true
     },
     {
-      "test": "mn_only_bjs",
-      "raw_p": 0.0,
-      "bh_p": 0.0,
+      "test": "phase_in_guard_twfe",
+      "raw_p": 7.946324798169258e-08,
+      "bh_p": 1.7134743243322044e-07,
       "reject_at_bh_05": true
     },
     {
-      "test": "rdd_conventional",
-      "raw_p": 0.7702135137457725,
-      "bh_p": 0.7702135137457725,
+      "test": "phase_in_guard_cs",
+      "raw_p": 0.06722555770455108,
+      "bh_p": 0.10083833655682661,
+      "reject_at_bh_05": false
+    },
+    {
+      "test": "phase_in_guard_sa",
+      "raw_p": 0.06722555770455108,
+      "bh_p": 0.10083833655682661,
+      "reject_at_bh_05": false
+    },
+    {
+      "test": "phase_in_guard_bjs",
+      "raw_p": 7.996213513550288e-08,
+      "bh_p": 1.7134743243322044e-07,
+      "reject_at_bh_05": true
+    },
+    {
+      "test": "log1p_twfe",
+      "raw_p": 1.824677825602104e-17,
+      "bh_p": 5.474033476806312e-17,
+      "reject_at_bh_05": true
+    },
+    {
+      "test": "ppml",
+      "raw_p": 0.4505437707008202,
+      "bh_p": 0.6143778691374822,
       "reject_at_bh_05": false
     },
     {
       "test": "morans_i_perm",
-      "raw_p": 0.1921921921921922,
-      "bh_p": 0.2082082082082082,
+      "raw_p": 0.0611,
+      "bh_p": 0.10083833655682661,
       "reject_at_bh_05": false
     }
   ],
-  "n_surviving_bh": 10
+  "n_surviving_bh": 7,
+  "placebo_tests_excluded": [
+    {
+      "test": "placebo_twfe",
+      "raw_p": 0.019305107490558804
+    },
+    {
+      "test": "placebo_cs",
+      "raw_p": 6.3205878308991714e-09
+    },
+    {
+      "test": "placebo_sa",
+      "raw_p": 6.3205878308991714e-09
+    },
+    {
+      "test": "placebo_bjs",
+      "raw_p": 0.019369641436167706
+    }
+  ],
+  "note": "Surviving BH says the p-value is small, not that the estimate is causal. The TWFE/BJS rejections come from a design whose parallel-trends and placebo checks fail."
 }

@@ -21,12 +21,24 @@
     "id": "F4",
     "file": "artifacts/figures/figure-4-spatial-clusters.png",
     "caption": "Spatial pattern of per-CD post-minus-pre complaint change.",
-    "source_notebook": "07_rdd_and_spatial.py"
+    "source_notebook": "07_spatial.py"
   },
   {
-    "id": "F5",
-    "file": "artifacts/figures/figure-5-power-curve.png",
-    "caption": "Power curve for the headline DiD specification (\u03b1 = .05).",
-    "source_notebook": "08_extended_robustness.py"
+    "id": "F7",
+    "file": "artifacts/figures/figure-7-honestdid.png",
+    "caption": "HonestDiD sensitivity bounds.",
+    "source_notebook": "11_honestdid_sensitivity.py"
+  },
+  {
+    "id": "F8",
+    "file": "artifacts/figures/figure-8-heterogeneity.png",
+    "caption": "TWFE estimate by borough.",
+    "source_notebook": "12_heterogeneous_effects.py"
+  },
+  {
+    "id": "F10",
+    "file": "artifacts/figures/figure-10-dohmh-secondary.png",
+    "caption": "DOHMH rat-inspection outcome.",
+    "source_notebook": "14_dohmh_secondary_outcome.py"
   }
 ]

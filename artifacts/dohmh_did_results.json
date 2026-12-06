@@ -1,93 +1,56 @@
 {
   "did_results_dohmh": {
     "twfe": {
-      "att": -3.4240072885162642,
-      "se": 7.098717044305805,
-      "p_value": 0.6295853430404399,
-      "ci_95_low": -17.3407661080202,
-      "ci_95_high": 10.492751530987672,
-      "n": 4914,
-      "method": "twfe"
+      "att": 0.3343322396770466,
+      "se": 1.9906818518950136,
+      "p_value": 0.8666301996456403,
+      "ci_95_low": -3.568234789034853,
+      "ci_95_high": 4.236899268388946,
+      "n": 5382,
+      "pct_of_pre_mean_treated": 0.5447888020726874
     },
     "cs": {
-      "att": -15.04009680795395,
-      "se": 5.169238706672025,
-      "p_value": 0.0036196330077475913,
-      "ci_95_low": -25.171618500521525,
-      "ci_95_high": -4.9085751153863715,
-      "n": 4914,
-      "method": "cs"
+      "att": -14.66601248884924,
+      "se": 5.2318628663028,
+      "p_value": 0.005059664690681531,
+      "ci_95_low": -24.92027527885522,
+      "ci_95_high": -4.411749698843257,
+      "n": 5382,
+      "pct_of_pre_mean_treated": -23.898022466218624
     },
     "sa": {
-      "att": -21.571903117807075,
-      "se": 3.2273675280034637,
-      "p_value": 2.3241852886712877e-11,
-      "ci_95_low": -27.89754347269386,
-      "ci_95_high": -15.246262762920287,
-      "n": 4914,
-      "method": "sa"
+      "att": -14.666012488849242,
+      "se": 5.2318628663028,
+      "p_value": 0.005059664690681531,
+      "ci_95_low": -24.920275278855225,
+      "ci_95_high": -4.411749698843259,
+      "n": 5382,
+      "pct_of_pre_mean_treated": -23.898022466218627
     },
     "bjs": {
-      "att": -1.060396797944496,
-      "se": 1.3554994975993302,
-      "p_value": 0.4340428204354787,
-      "ci_95_low": -3.717175813239183,
-      "ci_95_high": 1.5963822173501911,
-      "n": 4914,
-      "method": "bjs"
+      "att": 0.33433223967664666,
+      "se": 1.9971410268361611,
+      "p_value": 0.8670510579452178,
+      "ci_95_low": -3.5799922449695707,
+      "ci_95_high": 4.248656724322864,
+      "n": 5382,
+      "pct_of_pre_mean_treated": 0.5447888020720357
     }
   },
-  "did_results_311": {
-    "twfe": {
-      "att": -10.261379273843591,
-      "se": 1.7600129803294817,
-      "p_value": 5.841260586336716e-09,
-      "ci_95_low": -13.711684408078801,
-      "ci_95_high": -6.811074139608381,
-      "n": 5772,
-      "method": "twfe"
-    },
-    "cs": {
-      "att": -4.771951857666143,
-      "se": 2.2195183985689932,
-      "p_value": 0.031555667366164775,
-      "ci_95_low": -9.122127981885388,
-      "ci_95_high": -0.421775733446899,
-      "n": 5772,
-      "method": "cs"
-    },
-    "sa": {
-      "att": -12.10290855827579,
-      "se": 2.609653204622392,
-      "p_value": 3.5222936607404165e-06,
-      "ci_95_low": -17.217828839335677,
-      "ci_95_high": -6.9879882772159005,
-      "n": 5772,
-      "method": "sa"
-    },
-    "bjs": {
-      "att": -11.926260353274838,
-      "se": 0.6453998173037618,
-      "p_value": 0.0,
-      "ci_95_low": -13.191243995190211,
-      "ci_95_high": -10.661276711359465,
-      "n": 5772,
-      "method": "bjs"
+  "seasonal_before_after_treated": {
+    "post_window": "2024-11 to 2026-06",
+    "mean_post": 62.35847457627117,
+    "mean_same_months_two_years_earlier": 82.11355932203391,
+    "change_pct": -24.05824922079801,
+    "annual_means_treated": {
+      "2020": 19.1,
+      "2021": 40.63,
+      "2022": 82.64,
+      "2023": 81.03,
+      "2024": 83.71,
+      "2025": 66.35,
+      "2026": 51.68
     }
   },
-  "headline_comparison": {
-    "nyc311_headline_bjs_att": {
-      "pre_mean_treated": 40.7,
-      "bjs_att": -11.926260353274838,
-      "relative_effect_pct": -29.302850990847265
-    },
-    "dohmh_secondary_bjs_att": {
-      "pre_mean_treated": 66.56613756613757,
-      "bjs_att": -1.060396797944496,
-      "relative_effect_pct": -1.5929973357563765
-    },
-    "sign_agreement_bjs": true,
-    "magnitude_within_2x_on_relative_scale": false
-  },
-  "interpretation": "311 headline BJS ATT is -11.90 complaints per CD-month (\u221229% relative to pre-mean 40.7). DOHMH BJS ATT is -1.060 rat-positive inspections per CD-month (-1.6% relative to DOHMH pre-mean). The two outcomes answer different questions \u2014 311 measures citizen-reported complaint volume, DOHMH measures inspector-confirmed rat presence \u2014 so we do not expect the absolute magnitudes to coincide. What matters is sign agreement on the BJS estimator and order-of-magnitude agreement on the relative-percent scale."
+  "note": "SEs clustered by district (factor-factory >= 1.1). Counts of rat-positive inspections depend on inspection volume and partly on 311 complaints; not an independent check."
 }

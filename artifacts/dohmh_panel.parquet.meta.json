@@ -7,28 +7,6 @@
   "dimension": "community_district",
   "treatment_events": [
     {
-      "name": "nyc_containerization_pilot_2023",
-      "description": "",
-      "treated_units": [
-        "MANHATTAN 01",
-        "MANHATTAN 02",
-        "MANHATTAN 03",
-        "MANHATTAN 04",
-        "MANHATTAN 05",
-        "MANHATTAN 06",
-        "MANHATTAN 07",
-        "MANHATTAN 08",
-        "MANHATTAN 09"
-      ],
-      "treatment_date": "2023-07-01",
-      "period_value": null,
-      "dimension": "community_district",
-      "kind": "binary",
-      "intensity": null,
-      "arm": null,
-      "metadata": null
-    },
-    {
       "name": "nyc_containerization_citywide_2024",
       "description": "",
       "treated_units": [
@@ -62,6 +40,15 @@
         "BROOKLYN 16",
         "BROOKLYN 17",
         "BROOKLYN 18",
+        "MANHATTAN 01",
+        "MANHATTAN 02",
+        "MANHATTAN 03",
+        "MANHATTAN 04",
+        "MANHATTAN 05",
+        "MANHATTAN 06",
+        "MANHATTAN 07",
+        "MANHATTAN 08",
+        "MANHATTAN 09",
         "MANHATTAN 10",
         "MANHATTAN 11",
         "MANHATTAN 12",

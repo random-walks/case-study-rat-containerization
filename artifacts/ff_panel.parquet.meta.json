@@ -7,30 +7,8 @@
   "dimension": "community_district",
   "treatment_events": [
     {
-      "name": "nyc_containerization_pilot_2023",
-      "description": "Lower-Manhattan pilot: MN 01-09, effective 2023-07-01.",
-      "treated_units": [
-        "MANHATTAN 01",
-        "MANHATTAN 02",
-        "MANHATTAN 03",
-        "MANHATTAN 04",
-        "MANHATTAN 05",
-        "MANHATTAN 06",
-        "MANHATTAN 07",
-        "MANHATTAN 08",
-        "MANHATTAN 09"
-      ],
-      "treatment_date": "2023-07-01",
-      "period_value": null,
-      "dimension": "community_district",
-      "kind": "binary",
-      "intensity": null,
-      "arm": null,
-      "metadata": null
-    },
-    {
       "name": "nyc_containerization_citywide_2024",
-      "description": "Citywide residential 1\u20139-unit rollout, effective 2024-11-12.",
+      "description": "Citywide residential 1-9-unit containerization rule, effective 2024-11-12.",
       "treated_units": [
         "BRONX 01",
         "BRONX 02",
@@ -62,6 +40,15 @@
         "BROOKLYN 16",
         "BROOKLYN 17",
         "BROOKLYN 18",
+        "MANHATTAN 01",
+        "MANHATTAN 02",
+        "MANHATTAN 03",
+        "MANHATTAN 04",
+        "MANHATTAN 05",
+        "MANHATTAN 06",
+        "MANHATTAN 07",
+        "MANHATTAN 08",
+        "MANHATTAN 09",
         "MANHATTAN 10",
         "MANHATTAN 11",
         "MANHATTAN 12",
@@ -93,7 +80,7 @@
     }
   ],
   "weights_col": null,
-  "record_count": 5772,
+  "record_count": 5382,
   "provenance": {
     "data_source": "NYC Open Data \u2014 311 Service Requests (Socrata erm2-nwe9)",
     "license": "CC0-1.0",

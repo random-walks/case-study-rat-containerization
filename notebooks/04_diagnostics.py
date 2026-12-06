@@ -24,9 +24,8 @@ import statsmodels.formula.api as smf
 panel = pd.read_parquet("artifacts/panel_long.parquet").reset_index()
 events = json.loads(Path("data/rat_mitigation_events_2023.json").read_text())
 
-# Build per-unit treatment-date map from the staggered spec. Each unit
-# that appears in events["events"] has its OWN treatment date; the
-# never-treated units (15 irregular CDs) get NaT.
+# Per-unit treatment-date map from the event file (one date, 2024-11-12,
+# for all 59 treated CDs); the 10 never-treated park/airport CDs get NaT.
 unit_to_date = {ev["unit"]: pd.Timestamp(ev["event_date"]) for ev in events["events"]}
 panel["period"] = pd.to_datetime(panel["period"].astype(str))
 panel["treatment_date"] = panel["unit_id"].map(unit_to_date)
@@ -35,9 +34,7 @@ panel["period_idx"] = (panel["period"].dt.year - 2020) * 12 + panel["period"].dt
 
 # Per-unit event time: months between the observation period and the
 # unit's treatment date. Never-treated units get NaN (handled below
-# by only firing the dummies on treated units). This replaces the
-# single-reference-date indexing that conflated pilot post-treatment
-# with citywide pre-treatment in the two-cohort spec.
+# by only firing the dummies on treated units).
 panel["event_time"] = np.where(
     panel["treated_unit"] == 1,
     (panel["period"].dt.year - panel["treatment_date"].dt.year) * 12
@@ -46,9 +43,8 @@ panel["event_time"] = np.where(
 )
 
 # Event-time dummies for treated units; reference = event_time = -1.
-# Restrict event_time to [-24, +18] for stability (drops 2020-H1 leads
-# for pilot units; caps the citywide cohort's post window at +18 months
-# which we have full coverage of).
+# Restrict event_time to [-24, +18]: the post window runs to +19 months
+# (2026-06), and earlier leads are pooled into the omitted category.
 lo, hi = -24, 18
 for k in range(lo, hi + 1):
     if k == -1:
@@ -132,8 +128,8 @@ from scipy import stats as sps
 
 panel = pd.read_parquet("artifacts/panel_long.parquet").reset_index()
 events = json.loads(open("data/rat_mitigation_events_2023.json").read())
-# Staggered treatment: per-unit treatment-date map; post flips on the
-# unit's OWN treatment date. Never-treated CDs stay at 0 throughout.
+# Per-unit treatment-date map; post flips on the unit's treatment date.
+# Never-treated CDs stay at 0 throughout.
 unit_to_date = {ev["unit"]: pd.Timestamp(ev["event_date"]) for ev in events["events"]}
 panel["period"] = pd.to_datetime(panel["period"].astype(str))
 panel["treatment_date"] = panel["unit_id"].map(unit_to_date)
@@ -194,8 +190,8 @@ import json
 
 panel = pd.read_parquet("artifacts/panel_long.parquet").reset_index()
 events = json.loads(open("data/rat_mitigation_events_2023.json").read())
-# Staggered treatment: per-unit treatment-date map; post flips on the
-# unit's OWN treatment date. Never-treated CDs stay at 0 throughout.
+# Per-unit treatment-date map; post flips on the unit's treatment date.
+# Never-treated CDs stay at 0 throughout.
 unit_to_date = {ev["unit"]: pd.Timestamp(ev["event_date"]) for ev in events["events"]}
 panel["period"] = pd.to_datetime(panel["period"].astype(str))
 panel["treatment_date"] = panel["unit_id"].map(unit_to_date)

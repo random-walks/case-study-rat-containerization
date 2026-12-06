@@ -1,10 +1,11 @@
 {
-  "morans_I": -0.010513778546309381,
-  "expectation_under_null": -0.0136986301369863,
-  "permutation_p_value": 0.1921921921921922,
-  "n_permutations": 999,
-  "n_units": 74,
+  "morans_I": 0.07281008496309964,
+  "expectation_under_null": -0.017241379310344827,
+  "permutation_p_value_two_sided": 0.0611,
+  "n_permutations": 9999,
+  "n_units": 59,
+  "n_isolates": 1,
   "distance_cutoff_km": 10.0,
-  "weight_scheme": "inverse_distance_row_standardized",
-  "interpretation": "Moran's *I* measures spatial autocorrelation of the post-minus-pre complaint-rate change across community-district centroids. A statistically significant positive *I* indicates clustered treatment responses (neighbors affected similarly)."
+  "weight_scheme": "inverse distance within 10 km, row standardised",
+  "variable": "mean monthly complaints from 2024-11 minus mean before 2024-11, 59 standard districts"
 }

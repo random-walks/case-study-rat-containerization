@@ -5,147 +5,174 @@
     "hostname": "showcase-runner",
     "author": "Blaise Albis-Burdige",
     "author_url": "https://blaiseab.com",
-    "month_year": "July 2026",
-    "version": "4.0.0"
+    "month_year": "December 2026",
+    "version": "1.1.0",
+    "factor_factory_version": "1.1.0"
   },
   "panel": {
-    "n_units": 74,
+    "n_units": 69,
     "n_periods": 78,
-    "n_observations": 5772,
-    "window": "2020-01 \u2192 2026-06",
-    "cohort_1_pilot": {
-      "treatment_date": "2023-07-01",
-      "n_units": 9,
-      "units": [
-        "MANHATTAN 01",
-        "MANHATTAN 02",
-        "MANHATTAN 03",
-        "MANHATTAN 04",
-        "MANHATTAN 05",
-        "MANHATTAN 06",
-        "MANHATTAN 07",
-        "MANHATTAN 08",
-        "MANHATTAN 09"
-      ]
-    },
-    "cohort_2_citywide": {
-      "treatment_date": "2024-11-12",
-      "n_units": 50,
-      "units": [
-        "BRONX 01",
-        "BRONX 02",
-        "BRONX 03",
-        "BRONX 04",
-        "BRONX 05",
-        "BRONX 06",
-        "BRONX 07",
-        "BRONX 08",
-        "BRONX 09",
-        "BRONX 10",
-        "BRONX 11",
-        "BRONX 12",
-        "BROOKLYN 01",
-        "BROOKLYN 02",
-        "BROOKLYN 03",
-        "BROOKLYN 04",
-        "BROOKLYN 05",
-        "BROOKLYN 06",
-        "BROOKLYN 07",
-        "BROOKLYN 08",
-        "BROOKLYN 09",
-        "BROOKLYN 10",
-        "BROOKLYN 11",
-        "BROOKLYN 12",
-        "BROOKLYN 13",
-        "BROOKLYN 14",
-        "BROOKLYN 15",
-        "BROOKLYN 16",
-        "BROOKLYN 17",
-        "BROOKLYN 18",
-        "MANHATTAN 10",
-        "MANHATTAN 11",
-        "MANHATTAN 12",
-        "QUEENS 01",
-        "QUEENS 02",
-        "QUEENS 03",
-        "QUEENS 04",
-        "QUEENS 05",
-        "QUEENS 06",
-        "QUEENS 07",
-        "QUEENS 08",
-        "QUEENS 09",
-        "QUEENS 10",
-        "QUEENS 11",
-        "QUEENS 12",
-        "QUEENS 13",
-        "QUEENS 14",
-        "STATEN ISLAND 01",
-        "STATEN ISLAND 02",
-        "STATEN ISLAND 03"
-      ]
-    },
-    "never_treated_n": 15,
-    "total_complaints": 232447
+    "n_observations": 5382,
+    "window": "2020-01 to 2026-06",
+    "treatment_date": "2024-11-12",
+    "n_treated": 59,
+    "never_treated_n": 10,
+    "never_treated_units": [
+      "BRONX 26",
+      "BRONX 27",
+      "BRONX 28",
+      "BROOKLYN 55",
+      "MANHATTAN 64",
+      "QUEENS 81",
+      "QUEENS 82",
+      "QUEENS 83",
+      "QUEENS 84",
+      "STATEN ISLAND 95"
+    ],
+    "total_complaints": 231241,
+    "n_records_dropped_unspecified": 1206
   },
-  "headline_att": {
-    "method": "bjs",
-    "att": -11.926260353274838,
-    "se": 0.6453998173037618,
-    "p_value": 0.0,
-    "ci_95_low": -13.191243995190211,
-    "ci_95_high": -10.661276711359465,
-    "n": 5772,
-    "interpretation": "BJS staggered-DiD: across both cohorts (2023 pilot + 2024 citywide rollout), treated community districts experienced a reduction of 11.9 rodent complaints per CD per month post-treatment (95% CI [-13.2, -10.7])."
-  },
-  "cross_estimator": {
+  "estimators": {
     "twfe": {
-      "att": -10.261379273843591,
-      "se": 1.7600129803294817,
-      "p_value": 5.841260586336716e-09
+      "att": -13.010799981856422,
+      "se": 1.4541685259011636,
+      "p_value": 0.0
     },
     "cs": {
-      "att": -4.771951857666143,
-      "se": 2.2195183985689932,
-      "p_value": 0.031555667366164775
+      "att": -0.41266726137377385,
+      "se": 1.961343112039948,
+      "p_value": 0.8333552258212862
     },
     "sa": {
-      "att": -12.10290855827579,
-      "se": 2.609653204622392,
-      "p_value": 3.5222936607404165e-06
+      "att": -0.4126672613737741,
+      "se": 1.961343112039948,
+      "p_value": 0.8333552258212862
     },
     "bjs": {
-      "att": -11.926260353274838,
-      "se": 0.6453998173037618,
+      "att": -13.01079998185658,
+      "se": 1.4588827789895569,
       "p_value": 0.0
     }
   },
+  "estimator_spread": {
+    "min_att": -13.01079998185658,
+    "max_att": -0.41266726137377385,
+    "ratio_max_to_min_abs": 31.528549026504997
+  },
   "robustness": {
-    "placebo_att_bjs": 9.966346516007492,
-    "placebo_p_bjs": 0.0,
-    "log_outcome_coef": 0.18731812865959285,
-    "log_outcome_pct_change": 20.601089065681965,
-    "log_outcome_p": 0.11934301116956912,
-    "post_covid_att_bjs": -17.433998253932884,
-    "post_covid_p_bjs": 0.0,
-    "manhattan_only_att_bjs": -20.201635812472386,
-    "manhattan_only_p_bjs": 0.0,
-    "phase_in_guard_att_bjs": -8.837501134241805,
-    "phase_in_guard_p_bjs": 0.0
+    "placebo": {
+      "twfe": {
+        "att": 6.011143166245954,
+        "se": 2.5682457005740593,
+        "p_value": 0.019305107490558804
+      },
+      "cs": {
+        "att": 13.125423728813562,
+        "se": 2.2598688247120244,
+        "p_value": 6.3205878308991714e-09
+      },
+      "sa": {
+        "att": 13.12542372881356,
+        "se": 2.2598688247120244,
+        "p_value": 6.3205878308991714e-09
+      },
+      "bjs": {
+        "att": 6.011143166246163,
+        "se": 2.570688757879981,
+        "p_value": 0.019369641436167706
+      }
+    },
+    "post_covid": {
+      "twfe": {
+        "att": -17.827775653823757,
+        "se": 1.9278927132869599,
+        "p_value": 0.0
+      },
+      "cs": {
+        "att": -0.4091584894439484,
+        "se": 1.961949766407656,
+        "p_value": 0.8348019874474246
+      },
+      "sa": {
+        "att": -0.40915848944394845,
+        "se": 1.9619497664076557,
+        "p_value": 0.8348019874474246
+      },
+      "bjs": {
+        "att": -17.82777565382407,
+        "se": 1.9282564450151933,
+        "p_value": 0.0
+      }
+    },
+    "phase_in_guard": {
+      "twfe": {
+        "att": -10.276381308053265,
+        "se": 1.9109766352662332,
+        "p_value": 7.946324798169258e-08
+      },
+      "cs": {
+        "att": 2.3217514124293777,
+        "se": 1.268603572113593,
+        "p_value": 0.06722555770455108
+      },
+      "sa": {
+        "att": 2.3217514124293785,
+        "se": 1.268603572113593,
+        "p_value": 0.06722555770455108
+      },
+      "bjs": {
+        "att": -10.276381308052587,
+        "se": 1.9146583673837103,
+        "p_value": 7.996213513550288e-08
+      }
+    },
+    "log1p_twfe": {
+      "coef": -0.28942726338273517,
+      "pct": -25.130775172807052,
+      "p_value": 1.824677825602104e-17
+    },
+    "ppml": {
+      "coef": 0.38132901535758157,
+      "pct": 46.422928008636944,
+      "p_value": 0.4505437707008202
+    }
+  },
+  "seasonal_before_after": {
+    "post_window": "2024-11 to 2026-06",
+    "mean_per_cd_month_post": 40.36,
+    "mean_same_months_two_years_earlier": 56.41,
+    "mean_same_months_four_years_earlier": 52.8,
+    "change_post_vs_two_years_earlier_pct": -28.5,
+    "change_two_vs_four_years_earlier_pct": 6.8,
+    "n_months": 20,
+    "annual_means": {
+      "2020": 38.51,
+      "2021": 54.27,
+      "2022": 57.67,
+      "2023": 58.74,
+      "2024": 56.07,
+      "2025": 44.21,
+      "2026": 34.03
+    },
+    "note": "Treated districts only; no counterfactual. Post window 2024-11..2026-06 compared with the same 20 calendar months 24 months earlier (2022-11..2024-06) and 48 months earlier (2020-11..2022-06)."
   },
   "diagnostics": {
     "pre_trends_F_reject": "reject_flat_pretrends",
-    "pre_trends_F_stat": 4.255758212122283,
-    "pre_trends_F_p": 1.1463231045056453e-06,
+    "pre_trends_F_stat": 10.354907649597594,
+    "pre_trends_F_p": 2.400746743905633e-14,
+    "pre_trends_df": [
+      23,
+      68
+    ],
     "bp_heteroskedastic": "heteroskedastic",
-    "bp_p": 0.0,
+    "bp_p": 3.016244321651745e-291,
     "shapiro_normal": "non_normal",
-    "r_squared": 0.7992422547419259
+    "shapiro_p": 2.9761690116852486e-49,
+    "r_squared": 0.7910779960344488
   },
   "balance_pretreatment": {
-    "welch_t": 65.51956240805727,
-    "welch_p": 0.0,
-    "cohens_d": 1.8934294930892437,
-    "pre_treated_mean": 51.1,
-    "pre_control_mean": 1.617
+    "pre_treated_mean": 53.631,
+    "pre_control_mean": 0.136,
+    "cohens_d": 1.940083296608787
   }
 }

@@ -1,0 +1,30 @@
+{
+  "2020": {
+    "Compliance": 3100,
+    "Initial": 10432
+  },
+  "2021": {
+    "Compliance": 10203,
+    "Initial": 18577
+  },
+  "2022": {
+    "Compliance": 21152,
+    "Initial": 37382
+  },
+  "2023": {
+    "Compliance": 21837,
+    "Initial": 35540
+  },
+  "2024": {
+    "Compliance": 24984,
+    "Initial": 34288
+  },
+  "2025": {
+    "Compliance": 22089,
+    "Initial": 24891
+  },
+  "2026": {
+    "Compliance": 7850,
+    "Initial": 10446
+  }
+}

@@ -6,12 +6,9 @@
 # %% [markdown]
 # # 09 — Paper figures (consolidated)
 #
-# Re-renders the five paper figures (F1–F5) from §02, §04, §07, §08
-# plus an additional Figure 6 (treatment-group attribution heatmap) so
-# the manuscript can reference canonical filenames under
-# `artifacts/figures/`. Figures F1–F5 were rendered in their
-# originating notebooks; this notebook is the **pointer index** used
-# by MANUSCRIPT.md.
+# Pointer index of the paper figures under `artifacts/figures/` (each is
+# rendered in its originating notebook), plus Figure 6: the per-borough
+# before/after change for treated and never-treated districts.
 
 # %% tags=["jc.step", "name=figure_index"]
 import json
@@ -31,10 +28,16 @@ figures = [
      "source_notebook": "04_diagnostics.py"},
     {"id": "F4", "file": "artifacts/figures/figure-4-spatial-clusters.png",
      "caption": "Spatial pattern of per-CD post-minus-pre complaint change.",
-     "source_notebook": "07_rdd_and_spatial.py"},
-    {"id": "F5", "file": "artifacts/figures/figure-5-power-curve.png",
-     "caption": "Power curve for the headline DiD specification (α = .05).",
-     "source_notebook": "08_extended_robustness.py"},
+     "source_notebook": "07_spatial.py"},
+    {"id": "F7", "file": "artifacts/figures/figure-7-honestdid.png",
+     "caption": "HonestDiD sensitivity bounds.",
+     "source_notebook": "11_honestdid_sensitivity.py"},
+    {"id": "F8", "file": "artifacts/figures/figure-8-heterogeneity.png",
+     "caption": "TWFE estimate by borough.",
+     "source_notebook": "12_heterogeneous_effects.py"},
+    {"id": "F10", "file": "artifacts/figures/figure-10-dohmh-secondary.png",
+     "caption": "DOHMH rat-inspection outcome.",
+     "source_notebook": "14_dohmh_secondary_outcome.py"},
 ]
 present = [f for f in figures if Path(f["file"]).exists()]
 jc.save(present, "artifacts/figure_index.json",
@@ -53,11 +56,8 @@ events = json.loads(open("data/rat_mitigation_events_2023.json").read())
 TREATED = sorted({e["unit"] for e in events["events"]})
 panel["period"] = pd.to_datetime(panel["period"].astype(str))
 
-# Per-CD post-minus-pre change under STAGGERED adoption: each treated CD
-# splits at its own event date; never-treated CDs split at the modal
-# treatment date (the citywide rollout) as a descriptive reference. The
-# pilot-era version of this cell split everything at 2023-07-01 and
-# labeled the bars "Pilot CDs" — wrong once the 2024 cohort entered.
+# Per-CD post-minus-pre change. All treated CDs share one event date;
+# never-treated CDs are split at the same date as a reference.
 event_date = {e["unit"]: pd.Timestamp(e["event_date"]) for e in events["events"]}
 modal_onset = pd.Series(list(event_date.values())).mode().iloc[0]
 
@@ -81,7 +81,7 @@ w = 0.35
 ax.bar([x - w / 2 for x in xs], untreated_means, width=w, label="Never-treated CDs", color="#888")
 treated_xs = [x + w / 2 for x, v in zip(xs, treated_means) if v is not None]
 treated_vals = [v for v in treated_means if v is not None]
-ax.bar(treated_xs, treated_vals, width=w, label="Treated CDs (own onset)", color="#c84")
+ax.bar(treated_xs, treated_vals, width=w, label="Treated CDs", color="#c84")
 ax.axhline(0, color="black", linewidth=0.5)
 ax.set_xticks(list(xs)); ax.set_xticklabels(boroughs, rotation=15)
 ax.set_ylabel("Post-minus-pre Δ in mean monthly rodent complaints")
